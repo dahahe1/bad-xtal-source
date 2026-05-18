@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>about:blank</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14'%3E🎮%3C/text%3E%3C/svg%3E" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg);
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        #iframe-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: filter 0.5s ease;
+            z-index: 1;
+            filter: blur(15px);
+        }
+
+        #iframe-container.loaded {
+            filter: blur(0);
+        }
+
+        #embed-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+        }
+
+        .message-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+            color: var(--text);
+            text-align: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            background: rgba(10, 10, 10, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: opacity 0.3s ease, visibility 0.3s;
+        }
+
+        .message-content {
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .message-content h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .message-content p {
+            color: var(--text-muted);
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .spinner {
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #skip-btn {
+            margin-top: 20px;
+            padding: 8px 16px;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.15s;
+            display: none;
+        }
+
+        #skip-btn:hover {
+            border-color: var(--border-light);
+            color: var(--text);
+        }
+    </style>
+        <script src="https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.all.js"></script>
+        <script type="module">
+                import * as BareMux from "https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux@2.1.2/dist/index.mjs";
+                window.BareMux = BareMux;
+        </script>
+        <script>
+            if (typeof window.BareMux === 'undefined') {
+                window.BareMux = { BareMuxConnection: class { constructor(){} async setTransport(){ return; } } };
+            }
+        </script>
+</head>
+
+<body>
+    <div id="loading" class="message-container">
+        <div class="message-content">
+            <div class="spinner"></div>
+            <h1 id="loading-title">Connecting</h1>
+            <p id="loading-url">Initializing proxy...</p>
+            <button id="skip-btn">Skip</button>
+        </div>
+    </div>
+    <div id="error" class="message-container" style="display: none;">
+        <div class="message-content">
+            <h1>Connection Error</h1>
+            <p id="error-message">An error occurred.</p>
+        </div>
+    </div>
+    <div id="iframe-container"></div>
+
+    <script>
+        const loadingContainer = document.getElementById('loading');
+        const loadingTitle = document.getElementById('loading-title');
+        const loadingUrl = document.getElementById('loading-url');
+        const errorContainer = document.getElementById('error');
+        const errorMessage = document.getElementById('error-message');
+        const iframeContainer = document.getElementById('iframe-container');
+        const skipBtn = document.getElementById('skip-btn');
+
+        let loadingTimeout = null;
+        let skipButtonTimeout = null;
+
+        const hiddenbadwords = ['cG9ybg==', 'Z29yZQ==', 'bnNmdw==', 'cnVsZTM0', 'eHh4', 'cG9ybmh1Yg==', 'eHZpZGVvcw==', 'bnVkZQ==', 'c2V4', 'aGVudGFp', 'ZXJvbWU=', 'cnVsZTM0', 'em9vcGhpbGU=', 'd2F0Y2hwZW9wbGVkaWU=', 'c2VlZ29yZQ==', 'cm9ubmllIG1jbnV0dA==', 'ZnVua3kgdG93biBnb3Jl', 'c2NhdA==', 'ZGljaw==', 'cHVzc3k=', 'Y29jaw==', 'Y2J0'];
+        const badwords = hiddenbadwords.map(w => atob(w));
+        const timeoutmins = 3;
+
+        function isbadboytimedout() {
+            let thetimeout = localStorage.getItem('badboytimeout');
+            if (thetimeout) {
+                let timeleft = parseInt(thetimeout) - Date.now();
+                if (timeleft > 0) {
+                    return Math.ceil(timeleft / 60000);
+                } else {
+                    localStorage.removeItem('badboytimeout');
+                }
+            }
+            return 0;
+        }
+
+        function makethemwait() {
+            localStorage.setItem('badboytimeout', Date.now() + (timeoutmins * 60000));
+        }
+
+        function checkforsmut(thetext) {
+            if (!thetext) return false;
+            let lowertext = thetext.toLowerCase();
+            for (let i = 0; i < badwords.length; i++) {
+                if (lowertext.includes(badwords[i])) return true;
+            }
+            return false;
+        }
+
+        function unjumbleurl(theurl) {
+            // Hardcoded map to guarantee it catches them even if the browser forced them to lowercase!
+            let knownjumbles = {
+                "dglrdg9r": "tiktok",
+                "ZWFzeWZ1bg==": "easyfun",
+                "c3BvdGlmeQ==": "spotify"
+            };
+
+            let newurl = theurl;
+            
+            for (let jumbled in knownjumbles) {
+                // Create case-insensitive regex to catch it securely regardless of casing
+                let makeregex = new RegExp(jumbled.replace(/=/g, "\\="), "i");
+                if (makeregex.test(newurl)) {
+                    newurl = newurl.replace(makeregex, knownjumbles[jumbled]);
+                }
+            }
+            
+            // If it caught a known jumble, send back the real URL instantly
+            if (newurl !== theurl) return newurl;
+
+            // Fallback dynamic decoding just in case for anything new added later
+            try {
+                let theparts = theurl.match(/^(https?:\/\/)([^/:]+)(.*)$/i);
+                if (theparts) {
+                    let theprotocol = theparts[1];
+                    let thehost = theparts[2];
+                    let therest = theparts[3];
+                    
+                    let thepieces = thehost.split('.');
+                    let thenewpieces = thepieces.map(apiece => {
+                        if (apiece.toLowerCase() === "www" || apiece.length < 4) return apiece;
+                        try {
+                            let theunbased = atob(apiece);
+                            if (/^[a-zA-Z0-9-]+$/.test(theunbased)) {
+                                return theunbased;
+                            }
+                        } catch(e) {}
+                        return apiece;
+                    });
+                    return theprotocol + thenewpieces.join('.') + therest;
+                }
+            } catch(e) {}
+            
+            return theurl;
+        }
+
+        function showError(message) {
+            if (loadingTimeout) clearTimeout(loadingTimeout);
+            if (skipButtonTimeout) clearTimeout(skipButtonTimeout);
+            loadingContainer.style.display = 'none';
+            iframeContainer.innerHTML = '';
+            errorMessage.textContent = message;
+            errorContainer.style.display = 'flex';
+        }
+
+        function showContent() {
+            if (loadingTimeout) clearTimeout(loadingTimeout);
+            if (skipButtonTimeout) clearTimeout(skipButtonTimeout);
+            loadingContainer.style.opacity = '0';
+            loadingContainer.style.visibility = 'hidden';
+            iframeContainer.classList.add('loaded');
+        }
+
+        async function init() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const shouldSkip = urlParams.has('skip');
+            let targetUrl = window.location.hash.substring(1);
+            const basePath = location.pathname.replace(/[^/]*$/, '');
+
+            if (!targetUrl) {
+                showError("No URL provided. Use format: #https://example.com");
+                return;
+            }
+
+            let validatedUrl = targetUrl;
+            try {
+                const decoded = decodeURIComponent(targetUrl);
+                if (decoded !== targetUrl && (decoded.startsWith('http://') || decoded.startsWith('https://'))) {
+                    validatedUrl = decoded;
+                }
+            } catch (e) {
+                showError(`Invalid URL format: ${e.message}`);
+                return;
+            }
+
+            let therealdeal = unjumbleurl(validatedUrl);
+
+            let timeintimeout = isbadboytimedout();
+            if (timeintimeout > 0) {
+                showError(`You are timed out for ${timeintimeout} more minute(s) due to inappropriate content.`);
+                return;
+            }
+
+            if (checkforsmut(therealdeal)) {
+                makethemwait();
+                showError(`Access Denied. You have been timed out for ${timeoutmins} minutes for inappropriate content.`);
+                return;
+            }
+
+            try {
+                new URL(therealdeal);
+            } catch (e) {
+                showError(`Invalid URL: ${e.message}`);
+                return;
+            }
+
+            if (!therealdeal.startsWith('http://') && !therealdeal.startsWith('https://')) {
+                showError("Only HTTP/HTTPS URLs are supported.");
+                return;
+            }
+
+            if (shouldSkip) {
+                loadingContainer.style.display = 'none';
+                iframeContainer.classList.add('loaded');
+            }
+
+            const wispOverride = urlParams.get('wisp');
+            if (wispOverride && /^wss:\/\//.test(wispOverride)) {
+                try { localStorage.setItem('proxServer', wispOverride); } catch(_e) {}
+            }
+
+            const maxInitRetries = 3;
+            let initAttempt = 0;
+
+            async function attemptInit() {
+                initAttempt++;
+
+                try {
+                    const { ScramjetController } = $scramjetLoadController();
+                    const scramjet = new ScramjetController({
+                        prefix: basePath + "scramjet/",
+                        codec: {
+                            encode: function(theurl) {
+                                if (!theurl) return theurl;
+                                let thescrambled = '';
+                                for (let i = 0; i < theurl.length; i++) {
+                                    let thecharcode = theurl.charCodeAt(i);
+                                    if (thecharcode >= 65 && thecharcode <= 90) {
+                                        thescrambled += String.fromCharCode((thecharcode - 65 + 13) % 26 + 65);
+                                    } else if (thecharcode >= 97 && thecharcode <= 122) {
+                                        thescrambled += String.fromCharCode((thecharcode - 97 + 13) % 26 + 97);
+                                    } else {
+                                        thescrambled += theurl.charAt(i);
+                                    }
+                                }
+                                return encodeURIComponent(thescrambled);
+                            },
+                            decode: function(thehiddenurl) {
+                                if (!thehiddenurl) return thehiddenurl;
+                                let thedecoded = decodeURIComponent(thehiddenurl);
+                                let theoriginal = '';
+                                for (let i = 0; i < thedecoded.length; i++) {
+                                    let thecharcode = thedecoded.charCodeAt(i);
+                                    if (thecharcode >= 65 && thecharcode <= 90) {
+                                        theoriginal += String.fromCharCode((thecharcode - 65 + 13) % 26 + 65);
+                                    } else if (thecharcode >= 97 && thecharcode <= 122) {
+                                        theoriginal += String.fromCharCode((thecharcode - 97 + 13) % 26 + 97);
+                                    } else {
+                                        theoriginal += thedecoded.charAt(i);
+                                    }
+                                }
+                                return theoriginal;
+                            }
+                        },
+                        files: {
+                            wasm: 'https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.wasm.wasm',
+                            all: 'https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.all.js',
+                            sync: 'https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.sync.js'
+                        }
+                    });
+                    if (!$scramjetLoadController) throw new Error('Scramjet controller not found');
+                    await scramjet.init();
+
+                    let reg;
+                    try {
+                        if (!('serviceWorker' in navigator)) throw new Error('Service Worker not supported');
+                        reg = await navigator.serviceWorker.register(basePath + 'sw.js', { scope: basePath });
+                    } catch (swErr) {
+                        throw new Error("Service Worker registration failed");
+                    }
+
+                    const wispUrl = localStorage.getItem('proxServer') || 'wss://wisp.rhw.one/wisp/';
+
+                    const swReadyPromise = navigator.serviceWorker.ready;
+                    const swReadyTimeout = new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error("SW ready timeout")), 10000)
+                    );
+
+                    await Promise.race([swReadyPromise, swReadyTimeout]);
+
+                    reg.update().catch(e => {});
+
+                    if (!navigator.serviceWorker.controller) {
+                        const controllerPromise = new Promise(resolve => {
+                            const onControllerChange = () => {
+                                navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+                                resolve();
+                            };
+                            navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+                        });
+                        const controllerTimeout = new Promise(resolve => setTimeout(resolve, 5000));
+                        await Promise.race([controllerPromise, controllerTimeout]);
+                    }
+
+                    const sw = reg.active || navigator.serviceWorker.controller;
+                    if (sw) {
+                        sw.postMessage({ type: 'config', wispurl: wispUrl });
+                    }
+                    if (navigator.serviceWorker.controller && navigator.serviceWorker.controller !== sw) {
+                        navigator.serviceWorker.controller.postMessage({ type: 'config', wispurl: wispUrl });
+                    }
+
+                    let connection;
+                    for (let connAttempt = 0; connAttempt < 3; connAttempt++) {
+                        try {
+                            connection = new BareMux.BareMuxConnection(basePath + 'bareworker.js');
+                            await Promise.race([
+                                connection.setTransport('https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs', [{ wisp: wispUrl }]),
+                                new Promise((_, reject) => setTimeout(() => reject(new Error("Transport setup timeout")), 10000))
+                            ]);
+                            break;
+                        } catch (connErr) {
+                            if (connAttempt === 2) throw connErr;
+                            await new Promise(r => setTimeout(r, 1000 * (connAttempt + 1)));
+                        }
+                    }
+
+                    if (!shouldSkip) {
+                        loadingTitle.textContent = 'Loading';
+                        loadingUrl.textContent = validatedUrl;
+                    }
+
+                    const frame = scramjet.createFrame();
+                    frame.frame.id = 'embed-frame';
+
+                    if (!shouldSkip) {
+                        skipButtonTimeout = setTimeout(() => { skipBtn.style.display = 'inline-block'; }, 1500);
+                        skipBtn.addEventListener('click', showContent);
+
+                        const loadStartTime = Date.now();
+                        const MIN_LOADING_TIME = 1500;
+
+                        frame.frame.addEventListener('load', () => {
+                            const elapsed = Date.now() - loadStartTime;
+                            const remaining = Math.max(0, MIN_LOADING_TIME - elapsed);
+                            setTimeout(showContent, remaining);
+                        });
+
+                        frame.frame.addEventListener('error', (err) => {
+                            loadingTitle.textContent = 'Retrying...';
+                        });
+
+                        loadingTimeout = setTimeout(() => {
+                            if (!frame.frame.contentWindow || frame.frame.contentWindow.location.href === 'about:blank') {
+                                showError(`Timeout: Content took too long to load. Try refreshing or switch proxy servers.`);
+                            }
+                        }, 60000);
+                    }
+
+                    iframeContainer.appendChild(frame.frame);
+                    frame.go(therealdeal);
+
+                } catch (err) {
+                    if (initAttempt < maxInitRetries) {
+                        if (!shouldSkip) {
+                            loadingTitle.textContent = 'Retrying...';
+                            loadingUrl.textContent = `Attempt ${initAttempt + 1} of ${maxInitRetries}`;
+                        }
+                        await new Promise(r => setTimeout(r, 1500 * initAttempt));
+                        return attemptInit();
+                    }
+
+                    showError(`Connection failed after ${maxInitRetries} attempts: ${err.message}`);
+                }
+            }
+
+            await attemptInit();
+        }
+
+        window.addEventListener('load', init);
+    </script>
+</body>
+
+</html>
