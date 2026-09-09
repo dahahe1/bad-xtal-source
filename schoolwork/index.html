@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Loading...</title>
-    
+
     <meta property="og:title" content="xtal">
     <meta property="og:description" content="free games that arent blockd">
     <meta property="og:image" content="http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png">
@@ -12,6 +13,7 @@
     <meta name="theme-color" content="#0a0a0a">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -37,37 +39,93 @@
             --pannytrans: rgba(17, 17, 17, 0.4);
             --bordy: #222222;
         }
+
         body {
             color: var(--texty);
             font-family: ui-sans-serif, system-ui, sans-serif;
             overscroll-behavior-y: none;
         }
+
         .slidybg {
             background: linear-gradient(-45deg, var(--bggy), var(--bggy2), var(--bggy), var(--bggy2));
             background-size: 400% 400%;
             animation: bgslide 15s ease infinite;
         }
+
         @keyframes bgslide {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
         }
+
         .hidemyscroll::-webkit-scrollbar {
             display: none;
         }
+
         .hidemyscroll {
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
         input[type="color"]::-webkit-color-swatch-wrapper {
             padding: 0;
         }
+
         input[type="color"]::-webkit-color-swatch {
             border: 1px solid var(--bordy);
             border-radius: 4px;
         }
+
+        .autoclick-ripple {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999999;
+            transform: translate(-50%, -50%) scale(0.2);
+            animation: clickripple 0.35s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.8) 0%, rgba(147, 51, 234, 0.4) 60%, transparent 100%);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.8);
+        }
+
+        @keyframes clickripple {
+            0% {
+                transform: translate(-50%, -50%) scale(0.2);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(2.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulseglow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(168, 85, 247, 0.9);
+            }
+        }
+
+        .dropzone-active {
+            animation: pulseglow 2s infinite;
+        }
     </style>
 </head>
+
 <body class="slidybg h-[100dvh] flex flex-col m-0 p-0 overflow-hidden">
     <div style="display:none;" aria-hidden="true">gnmath gn-math</div>
 
@@ -75,61 +133,98 @@
         <div class="bg-blue-800 text-white p-4 md:p-6 shadow-md shrink-0 border-b-4 border-blue-600">
             <div class="max-w-6xl mx-auto flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="bg-white text-blue-800 font-black rounded-full w-10 h-10 flex items-center justify-center text-xl">T</div>
+                    <div
+                        class="bg-white text-blue-800 font-black rounded-full w-10 h-10 flex items-center justify-center text-xl">
+                        T</div>
                     <div class="text-xl md:text-2xl font-black tracking-tight">Tyler's Teachings</div>
                 </div>
                 <div class="hidden md:flex gap-8 text-blue-100 font-medium text-sm">
-                    <span class="hover:text-white cursor-pointer transition-colors border-b-2 border-transparent hover:border-white pb-1">Curriculum</span>
-                    <span class="hover:text-white cursor-pointer transition-colors border-b-2 border-transparent hover:border-white pb-1">Assignments</span>
-                    <span class="hover:text-white cursor-pointer transition-colors border-b-2 border-white pb-1">Math Tools</span>
-                    <span class="hover:text-white cursor-pointer transition-colors border-b-2 border-transparent hover:border-white pb-1">Student Portal</span>
+                    <span
+                        class="hover:text-white cursor-pointer transition-colors border-b-2 border-transparent hover:border-white pb-1">Curriculum</span>
+                    <span
+                        class="hover:text-white cursor-pointer transition-colors border-b-2 border-transparent hover:border-white pb-1">Assignments</span>
+                    <span class="hover:text-white cursor-pointer transition-colors border-b-2 border-white pb-1">Math
+                        Tools</span>
+                    <span
+                        class="hover:text-white cursor-pointer transition-colors border-b-2 border-transparent hover:border-white pb-1">Student
+                        Portal</span>
                 </div>
             </div>
         </div>
-        
-        <div class="flex-1 w-full max-w-6xl mx-auto p-4 md:p-8 flex flex-col lg:flex-row gap-8 md:gap-16 items-center py-8 md:py-16">
+
+        <div
+            class="flex-1 w-full max-w-6xl mx-auto p-4 md:p-8 flex flex-col lg:flex-row gap-8 md:gap-16 items-center py-8 md:py-16">
             <div class="flex-1 flex flex-col gap-4 md:gap-6 text-center lg:text-left">
-                <div class="bg-blue-100 text-blue-800 font-bold tracking-widest uppercase text-xs md:text-sm py-1 px-3 rounded-full w-fit mx-auto lg:mx-0">Module 4: Algebraic Foundations</div>
-                <div class="text-3xl md:text-5xl font-extrabold text-gray-900 leading-tight">Mastering Daily Mathematics</div>
-                <div class="text-gray-600 text-base md:text-lg leading-relaxed">
-                    Welcome to the interactive tool section of Tyler's Teachings. Here, students can verify their problem sets, practice core arithmetic, and prepare for upcoming assessments in a focused, distraction-free environment.
+                <div
+                    class="bg-blue-100 text-blue-800 font-bold tracking-widest uppercase text-xs md:text-sm py-1 px-3 rounded-full w-fit mx-auto lg:mx-0">
+                    Module 4: Algebraic Foundations</div>
+                <div class="text-3xl md:text-5xl font-extrabold text-gray-900 leading-tight">Mastering Daily Mathematics
                 </div>
                 <div class="text-gray-600 text-base md:text-lg leading-relaxed">
-                    Please use the calculator provided to check your answers from Chapter 3 before submitting your final workbook pages. Remember to show your work on paper!
+                    Welcome to the interactive tool section of Tyler's Teachings. Here, students can verify their
+                    problem sets, practice core arithmetic, and prepare for upcoming assessments in a focused,
+                    distraction-free environment.
+                </div>
+                <div class="text-gray-600 text-base md:text-lg leading-relaxed">
+                    Please use the calculator provided to check your answers from Chapter 3 before submitting your final
+                    workbook pages. Remember to show your work on paper!
                 </div>
                 <div class="flex gap-4 justify-center lg:justify-start mt-2 md:mt-4">
-                    <button class="bg-blue-700 text-white font-bold py-3 px-8 rounded hover:bg-blue-800 transition-colors shadow flex items-center gap-2">View Syllabus</button>
-                    <button class="bg-white text-blue-700 border border-blue-200 font-bold py-3 px-8 rounded hover:bg-gray-50 transition-colors shadow">Print Worksheet</button>
+                    <button
+                        class="bg-blue-700 text-white font-bold py-3 px-8 rounded hover:bg-blue-800 transition-colors shadow flex items-center gap-2">View
+                        Syllabus</button>
+                    <button
+                        class="bg-white text-blue-700 border border-blue-200 font-bold py-3 px-8 rounded hover:bg-gray-50 transition-colors shadow">Print
+                        Worksheet</button>
                 </div>
             </div>
-            
-            <div class="bg-gray-100 p-4 md:p-6 rounded-2xl shadow-xl w-full max-w-[340px] shrink-0 border border-gray-300 mx-auto">
+
+            <div
+                class="bg-gray-100 p-4 md:p-6 rounded-2xl shadow-xl w-full max-w-[340px] shrink-0 border border-gray-300 mx-auto">
                 <div class="flex justify-between items-center mb-4">
                     <div class="font-bold text-gray-500 text-xs uppercase tracking-wider">Standard Calc v2.1</div>
                     <div class="w-3 h-3 rounded-full bg-green-500"></div>
                 </div>
-                <div id="mathscreen" class="bg-white text-gray-800 text-right p-3 md:p-4 rounded-lg text-3xl md:text-4xl h-16 md:h-20 mb-4 md:mb-6 overflow-hidden flex items-center justify-end tracking-wider border-2 border-gray-300 shadow-inner font-mono"></div>
+                <div id="mathscreen"
+                    class="bg-white text-gray-800 text-right p-3 md:p-4 rounded-lg text-3xl md:text-4xl h-16 md:h-20 mb-4 md:mb-6 overflow-hidden flex items-center justify-end tracking-wider border-2 border-gray-300 shadow-inner font-mono">
+                </div>
                 <div class="grid grid-cols-4 gap-2 md:gap-3">
-                    <button class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">7</button>
-                    <button class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">8</button>
-                    <button class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">9</button>
-                    <button class="clickynum bg-blue-100 border-b-4 border-blue-300 text-blue-800 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-blue-200 active:border-b-0 active:translate-y-1 transition-all">/</button>
-                    <button class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">4</button>
-                    <button class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">5</button>
-                    <button class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">6</button>
-                    <button class="clickynum bg-blue-100 border-b-4 border-blue-300 text-blue-800 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-blue-200 active:border-b-0 active:translate-y-1 transition-all">*</button>
-                    <button class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">1</button>
-                    <button class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">2</button>
-                    <button class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">3</button>
-                    <button class="clickynum bg-blue-100 border-b-4 border-blue-300 text-blue-800 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-blue-200 active:border-b-0 active:translate-y-1 transition-all">-</button>
-                    <button class="clickynum bg-red-100 border-b-4 border-red-300 text-red-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-red-200 active:border-b-0 active:translate-y-1 transition-all">C</button>
-                    <button class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">0</button>
-                    <button class="clickynum bg-blue-700 border-b-4 border-blue-900 text-white rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-blue-800 active:border-b-0 active:translate-y-1 transition-all">=</button>
-                    <button class="clickynum bg-blue-100 border-b-4 border-blue-300 text-blue-800 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-blue-200 active:border-b-0 active:translate-y-1 transition-all">+</button>
+                    <button
+                        class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">7</button>
+                    <button
+                        class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">8</button>
+                    <button
+                        class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">9</button>
+                    <button
+                        class="clickynum bg-blue-100 border-b-4 border-blue-300 text-blue-800 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-blue-200 active:border-b-0 active:translate-y-1 transition-all">/</button>
+                    <button
+                        class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">4</button>
+                    <button
+                        class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">5</button>
+                    <button
+                        class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">6</button>
+                    <button
+                        class="clickynum bg-blue-100 border-b-4 border-blue-300 text-blue-800 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-blue-200 active:border-b-0 active:translate-y-1 transition-all">*</button>
+                    <button
+                        class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">1</button>
+                    <button
+                        class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">2</button>
+                    <button
+                        class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">3</button>
+                    <button
+                        class="clickynum bg-blue-100 border-b-4 border-blue-300 text-blue-800 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-blue-200 active:border-b-0 active:translate-y-1 transition-all">-</button>
+                    <button
+                        class="clickynum bg-red-100 border-b-4 border-red-300 text-red-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-red-200 active:border-b-0 active:translate-y-1 transition-all">C</button>
+                    <button
+                        class="clickynum bg-white border-b-4 border-gray-300 text-gray-700 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-gray-50 active:border-b-0 active:translate-y-1 transition-all">0</button>
+                    <button
+                        class="clickynum bg-blue-700 border-b-4 border-blue-900 text-white rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-blue-800 active:border-b-0 active:translate-y-1 transition-all">=</button>
+                    <button
+                        class="clickynum bg-blue-100 border-b-4 border-blue-300 text-blue-800 rounded-lg p-3 md:p-4 text-lg md:text-xl font-bold hover:bg-blue-200 active:border-b-0 active:translate-y-1 transition-all">+</button>
                 </div>
             </div>
         </div>
-        
+
         <div class="bg-gray-200 text-center p-6 md:p-8 text-gray-600 text-xs md:text-sm mt-auto">
             &copy; 2026 Tyler's Educational Resources. Approved for District 42 use.
         </div>
@@ -139,7 +234,12 @@
         <div class="bg-[#0f2c4c] p-3 md:p-4 text-white shadow-md flex justify-between items-center shrink-0">
             <div class="max-w-6xl w-full mx-auto flex justify-between items-center">
                 <div class="flex items-center gap-3">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-300"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        class="text-blue-300">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
                     <div class="text-xl md:text-2xl font-bold tracking-tight">NexusCorp Intranet</div>
                 </div>
                 <div class="text-sm font-medium text-blue-200 hidden md:block">Global Employee Portal</div>
@@ -149,24 +249,31 @@
             <div class="bg-white p-8 md:p-10 rounded shadow-xl w-full max-w-md border border-gray-300">
                 <div class="text-2xl font-bold text-[#0f2c4c] mb-2 text-center">Secure Sign-In</div>
                 <div class="text-gray-500 text-sm text-center mb-8">Access your workspace, payroll, and benefits</div>
-                
+
                 <div class="mb-5">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Network ID</label>
-                    <input type="text" class="w-full p-3 border border-gray-300 rounded focus:outline-none focus:border-[#0f2c4c] focus:ring-1 focus:ring-[#0f2c4c] bg-gray-50" placeholder="e.g. jdoe01">
+                    <input type="text"
+                        class="w-full p-3 border border-gray-300 rounded focus:outline-none focus:border-[#0f2c4c] focus:ring-1 focus:ring-[#0f2c4c] bg-gray-50"
+                        placeholder="e.g. jdoe01">
                 </div>
                 <div class="mb-6">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
-                    <input type="password" id="corppass" class="w-full p-3 border border-gray-300 rounded focus:outline-none focus:border-[#0f2c4c] focus:ring-1 focus:ring-[#0f2c4c] bg-gray-50" placeholder="••••••••">
+                    <input type="password" id="corppass"
+                        class="w-full p-3 border border-gray-300 rounded focus:outline-none focus:border-[#0f2c4c] focus:ring-1 focus:ring-[#0f2c4c] bg-gray-50"
+                        placeholder="••••••••">
                 </div>
-                
+
                 <div id="corperror" class="hidden bg-red-50 border-l-4 border-red-500 p-3 mb-6">
-                    <p class="text-red-700 text-sm font-medium">Authentication failed. Check your credentials or contact IT Support.</p>
+                    <p class="text-red-700 text-sm font-medium">Authentication failed. Check your credentials or contact
+                        IT Support.</p>
                 </div>
-                
-                <button id="corploginbtn" class="w-full bg-[#0f2c4c] text-white font-bold py-3 px-4 rounded hover:bg-[#1a4470] transition-colors shadow-md">Authenticate</button>
-                
+
+                <button id="corploginbtn"
+                    class="w-full bg-[#0f2c4c] text-white font-bold py-3 px-4 rounded hover:bg-[#1a4470] transition-colors shadow-md">Authenticate</button>
+
                 <div class="mt-6 text-center text-xs text-gray-400">
-                    <a href="#" class="hover:text-[#0f2c4c] underline">Forgot Password?</a> | <a href="#" class="hover:text-[#0f2c4c] underline">Help Desk</a>
+                    <a href="#" class="hover:text-[#0f2c4c] underline">Forgot Password?</a> | <a href="#"
+                        class="hover:text-[#0f2c4c] underline">Help Desk</a>
                 </div>
             </div>
         </div>
@@ -176,22 +283,77 @@
     </div>
 
     <div class="flex items-center p-2 md:p-4 bg-pannytrans backdrop-blur-md z-50 shrink-0">
-        <img src="http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png" alt="xtal" id="logobtn" class="h-10 md:h-20 mr-2 md:mr-4 cursor-pointer">
-        
-        <svg id="clickysearchicon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 md:w-[30px] md:h-[30px] cursor-pointer z-10 text-texty shrink-0"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        
-        <div id="searchwrapper" class="flex items-center overflow-hidden transition-all duration-300 w-0 opacity-0 ml-0 border border-transparent rounded-md bg-panny shrink-0">
-            <input type="text" id="typebox" placeholder="search..." class="bg-transparent px-2 md:px-3 py-1.5 text-sm outline-none text-texty w-32 md:w-56 shrink-0">
+        <img src="http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png" alt="xtal" id="logobtn"
+            class="h-10 md:h-20 mr-2 md:mr-4 cursor-pointer">
+
+        <svg id="clickysearchicon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="w-6 h-6 md:w-[30px] md:h-[30px] cursor-pointer z-10 text-texty shrink-0">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+
+        <div id="searchwrapper"
+            class="flex items-center overflow-hidden transition-all duration-300 w-0 opacity-0 ml-0 border border-transparent rounded-md bg-panny shrink-0">
+            <input type="text" id="typebox" placeholder="search..."
+                class="bg-transparent px-2 md:px-3 py-1.5 text-sm outline-none text-texty w-32 md:w-56 shrink-0">
         </div>
 
         <div class="flex items-center gap-2 md:gap-6 ml-auto md:ml-6 shrink-0">
-            <svg id="homebtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            <svg id="gamesbtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity"><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path></svg>
-            <svg id="appsbtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity"><rect x="4" y="4" width="6" height="6" rx="1" ry="1"></rect><rect x="14" y="4" width="6" height="6" rx="1" ry="1"></rect><rect x="4" y="14" width="6" height="6" rx="1" ry="1"></rect><rect x="14" y="14" width="6" height="6" rx="1" ry="1"></rect></svg>
-            <svg id="datvbtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
-            <svg id="dabrwsrbtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-            <svg id="settingsbtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h-.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-            <svg id="cloakthesitebtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 md:w-[30px] md:h-[30px] cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            <svg id="homebtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <svg id="gamesbtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity">
+                <line x1="6" y1="12" x2="10" y2="12"></line>
+                <line x1="8" y1="10" x2="8" y2="14"></line>
+                <line x1="15" y1="13" x2="15.01" y2="13"></line>
+                <line x1="18" y1="11" x2="18.01" y2="11"></line>
+                <path
+                    d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z">
+                </path>
+            </svg>
+            <svg id="appsbtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity">
+                <rect x="4" y="4" width="6" height="6" rx="1" ry="1"></rect>
+                <rect x="14" y="4" width="6" height="6" rx="1" ry="1"></rect>
+                <rect x="4" y="14" width="6" height="6" rx="1" ry="1"></rect>
+                <rect x="14" y="14" width="6" height="6" rx="1" ry="1"></rect>
+            </svg>
+            <svg id="datvbtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity">
+                <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
+                <polyline points="17 2 12 7 7 2"></polyline>
+            </svg>
+            <svg id="dabrwsrbtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                </path>
+            </svg>
+            <svg id="settingsbtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="w-6 h-6 md:w-8 md:h-8 cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h-.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                </path>
+            </svg>
+            <svg id="cloakthesitebtn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="w-6 h-6 md:w-[30px] md:h-[30px] cursor-pointer text-texty opacity-50 hover:opacity-100 transition-opacity">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
         </div>
 
         <div class="hidden md:flex items-center gap-4 ml-auto text-texty opacity-50 font-medium tracking-wide">
@@ -200,91 +362,353 @@
         </div>
     </div>
 
-    <div id="hometab" class="flex flex-col flex-1 min-h-0 overflow-y-auto hidemyscroll transition-all duration-300 opacity-100 translate-y-0 scale-100">
-        <div class="flex flex-col items-center justify-center min-h-[40vh] md:min-h-[60vh] shrink-0" style="perspective: 1200px;">
-            <img id="dabadasslogo" src="http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png" alt="xtal" class="w-[300px] md:w-[550px] max-w-[80vw] mb-4 drop-shadow-[0_15px_25px_rgba(0,0,0,0.6)] pointer-events-none transition-transform duration-75 ease-out">
-            <p id="funnymsgbox" class="text-texty opacity-70 text-base md:text-xl font-medium tracking-widest lowercase text-center drop-shadow-md transition-transform duration-75 ease-out px-4"></p>
+    <div id="hometab"
+        class="flex flex-col flex-1 min-h-0 overflow-y-auto hidemyscroll transition-all duration-300 opacity-100 translate-y-0 scale-100">
+        <div class="flex flex-col items-center justify-center min-h-[40vh] md:min-h-[60vh] shrink-0"
+            style="perspective: 1200px;">
+            <img id="dabadasslogo" src="http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png" alt="xtal"
+                class="w-[300px] md:w-[550px] max-w-[80vw] mb-4 drop-shadow-[0_15px_25px_rgba(0,0,0,0.6)] pointer-events-none transition-transform duration-75 ease-out">
+            <p id="funnymsgbox"
+                class="text-texty opacity-70 text-base md:text-xl font-medium tracking-widest lowercase text-center drop-shadow-md transition-transform duration-75 ease-out px-4">
+            </p>
         </div>
-        <div id="homestuff" class="w-full max-w-[1200px] mx-auto px-4 md:px-8 pb-32 flex flex-col gap-8 md:gap-12 shrink-0"></div>
+        <div id="homestuff"
+            class="w-full max-w-[1200px] mx-auto px-4 md:px-8 pb-32 flex flex-col gap-8 md:gap-12 shrink-0"></div>
     </div>
 
-    <div id="gamestab" class="hidden flex-1 p-2 md:p-4 gap-4 md:gap-8 min-h-0 transition-all duration-300 opacity-0 translate-y-4 scale-95 flex-col md:flex-row">
-        <div id="bigassbox" class="flex-1 flex flex-wrap gap-4 md:gap-x-8 md:gap-y-16 content-start overflow-y-auto hidemyscroll pb-32 pl-2 md:pl-4 pt-2 md:pt-4 justify-center md:justify-start"></div>
+    <div id="gamestab"
+        class="hidden flex-1 p-2 md:p-4 gap-4 md:gap-8 min-h-0 transition-all duration-300 opacity-0 translate-y-4 scale-95 flex-col md:flex-row">
+        <div id="bigassbox"
+            class="flex-1 flex flex-wrap gap-4 md:gap-x-8 md:gap-y-16 content-start overflow-y-auto hidemyscroll pb-32 pl-2 md:pl-4 pt-2 md:pt-4 justify-center md:justify-start">
+        </div>
 
-        <div class="w-full md:w-72 bg-panny rounded-2xl p-4 md:p-5 shrink-0 flex flex-col h-fit border border-bordy order-first md:order-last">
+        <div
+            class="w-full md:w-72 bg-panny rounded-2xl p-4 md:p-5 shrink-0 flex flex-col h-fit border border-bordy order-first md:order-last">
+            <div id="opensandboxbtn"
+                class="w-full bg-bggy hover:bg-bordy text-texty border border-bordy rounded-xl p-2.5 mb-4 flex items-center justify-between transition-colors cursor-pointer group">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-texty opacity-60 group-hover:opacity-100 transition-opacity"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                        </path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                    <span class="text-sm font-medium text-texty lowercase">offline sandbox</span>
+                </div>
+                <span id="sandboxgamecountbadge"
+                    class="bg-panny text-texty border border-bordy text-xs px-2 py-0.5 rounded-lg opacity-70 group-hover:opacity-100 font-mono">0</span>
+            </div>
+
             <div class="flex justify-between items-center mb-4">
                 <div class="text-texty text-sm font-bold tracking-wide">filters</div>
                 <div class="flex gap-2">
-                    <svg id="btngrid" class="w-5 h-5 cursor-pointer text-texty opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012-2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012-2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                    <svg id="btnlist" class="w-5 h-5 cursor-pointer text-texty opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    <svg id="btngrid" class="w-5 h-5 cursor-pointer text-texty opacity-100" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6a2 2 0 012-2h2a2 2 0 012-2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012-2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
+                        </path>
+                    </svg>
+                    <svg id="btnlist" class="w-5 h-5 cursor-pointer text-texty opacity-50" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
                 </div>
             </div>
             <div id="clickybox" class="flex flex-wrap gap-2"></div>
         </div>
     </div>
 
-    <div id="appstab" class="hidden flex-1 p-2 md:p-4 gap-4 md:gap-8 min-h-0 transition-all duration-300 opacity-0 translate-y-4 scale-95 flex-col">
+    <div id="appstab"
+        class="hidden flex-1 p-2 md:p-4 gap-4 md:gap-8 min-h-0 transition-all duration-300 opacity-0 translate-y-4 scale-95 flex-col">
         <div class="text-3xl md:text-4xl font-black mb-2 tracking-wide text-texty pl-2 md:pl-4 shrink-0">apps</div>
-        <div id="appsbigassbox" class="flex-1 flex flex-wrap gap-4 md:gap-x-8 md:gap-y-16 content-start overflow-y-auto hidemyscroll pb-32 pl-2 md:pl-4 pt-2 md:pt-4 justify-center md:justify-start"></div>
+        <div id="appsbigassbox"
+            class="flex-1 flex flex-wrap gap-4 md:gap-x-8 md:gap-y-16 content-start overflow-y-auto hidemyscroll pb-32 pl-2 md:pl-4 pt-2 md:pt-4 justify-center md:justify-start">
+        </div>
     </div>
 
-    <div id="settingstab" class="hidden flex-1 p-6 md:p-12 flex-col overflow-y-auto hidemyscroll min-h-0 transition-all duration-300 opacity-0 translate-y-4 scale-95 items-center md:items-start">
+    <div id="settingstab"
+        class="hidden flex-1 p-6 md:p-12 flex-col overflow-y-auto hidemyscroll min-h-0 transition-all duration-300 opacity-0 translate-y-4 scale-95 items-center md:items-start">
         <div class="text-3xl md:text-4xl font-black mb-6 md:mb-10 tracking-wide text-texty">settings</div>
-        
-        <div class="flex flex-col gap-4 pb-32 w-full items-center md:items-start">
-            <div class="flex items-center justify-between bg-panny p-4 md:p-6 rounded-2xl w-full max-w-[450px] border border-bordy">
+
+        <div class="flex flex-col gap-4 pb-32 w-full items-center md:items-start max-w-xl">
+            <div class="flex items-center justify-between bg-panny p-4 md:p-6 rounded-2xl w-full border border-bordy">
                 <span class="text-base md:text-lg font-medium text-texty">enable 3d card tilt</span>
-                <div id="tiltswitch" class="w-14 h-7 bg-bordy rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
-                    <div id="tiltknob" class="w-5 h-5 bg-texty rounded-full absolute top-[2px] left-[3px] transition-all duration-300"></div>
+                <div id="tiltswitch"
+                    class="w-14 h-7 bg-bordy rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
+                    <div id="tiltknob"
+                        class="w-5 h-5 bg-texty rounded-full absolute top-[2px] left-[3px] transition-all duration-300">
+                    </div>
                 </div>
             </div>
 
-            <div class="flex items-center justify-between bg-panny p-4 md:p-6 rounded-2xl w-full max-w-[450px] border border-bordy">
+            <div class="flex items-center justify-between bg-panny p-4 md:p-6 rounded-2xl w-full border border-bordy">
                 <span class="text-base md:text-lg font-medium text-texty">enable swear words</span>
-                <div id="swearswitch" class="w-14 h-7 bg-bordy rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
-                    <div id="swearknob" class="w-5 h-5 bg-texty rounded-full absolute top-[2px] left-[3px] transition-all duration-300"></div>
+                <div id="swearswitch"
+                    class="w-14 h-7 bg-bordy rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
+                    <div id="swearknob"
+                        class="w-5 h-5 bg-texty rounded-full absolute top-[2px] left-[3px] transition-all duration-300">
+                    </div>
                 </div>
             </div>
 
-            <div class="flex items-center justify-between bg-panny p-4 md:p-6 rounded-2xl w-full max-w-[450px] border border-bordy">
+            <div class="flex items-center justify-between bg-panny p-4 md:p-6 rounded-2xl w-full border border-bordy">
                 <span class="text-base md:text-lg font-medium text-texty">show nsfw games</span>
-                <div id="nsfwswitch" class="w-14 h-7 bg-bordy rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
-                    <div id="nsfwknob" class="w-5 h-5 bg-texty rounded-full absolute top-[2px] left-[3px] transition-all duration-300"></div>
+                <div id="nsfwswitch"
+                    class="w-14 h-7 bg-bordy rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
+                    <div id="nsfwknob"
+                        class="w-5 h-5 bg-texty rounded-full absolute top-[2px] left-[3px] transition-all duration-300">
+                    </div>
                 </div>
             </div>
 
-            <div class="flex flex-col gap-4 bg-panny p-4 md:p-6 rounded-2xl w-full max-w-[450px] border border-bordy mt-2 md:mt-6">
+            <div class="flex flex-col gap-4 bg-panny p-4 md:p-6 rounded-2xl w-full border border-bordy mt-2 md:mt-4">
                 <div class="flex items-center justify-between">
-                    <span class="text-base md:text-lg font-medium text-texty">enable panic key</span>
-                    <div id="panicswitch" class="w-14 h-7 bg-bordy rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
-                        <div id="panicnugget" class="w-5 h-5 bg-texty rounded-full absolute top-[2px] left-[3px] transition-all duration-300"></div>
+                    <div class="flex flex-col">
+                        <span class="text-base md:text-lg font-medium text-texty flex items-center gap-2">
+                            <svg class="w-4 h-4 text-texty opacity-70" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path
+                                    d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                                </path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            panic key & disguise
+                        </span>
+                        <span class="text-xs text-texty opacity-50">instantly embed or redirect to any site</span>
+                    </div>
+                    <div id="panicswitch"
+                        class="w-14 h-7 bg-bordy rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
+                        <div id="panicnugget"
+                            class="w-5 h-5 bg-texty rounded-full absolute top-[2px] left-[3px] transition-all duration-300">
+                        </div>
                     </div>
                 </div>
-                <div id="panicoptions" class="hidden flex-col gap-4 mt-2">
+                <div id="panicoptions" class="hidden flex-col gap-4 mt-2 border-t border-bordy/50 pt-4">
                     <div class="flex justify-between items-center">
-                        <span class="text-texty text-sm md:text-base">panic key</span>
-                        <button id="setpanickeybtn" class="bg-bggy text-texty border border-bordy px-2 md:px-3 py-1 rounded w-32 md:w-48 text-xs md:text-sm outline-none truncate shadow-inner hover:bg-bordy transition-colors">press a key</button>
+                        <span class="text-texty text-sm md:text-base font-medium">hotkey</span>
+                        <button id="setpanickeybtn"
+                            class="bg-bggy text-texty border border-bordy px-3 py-1.5 rounded-lg w-32 md:w-48 text-xs md:text-sm font-mono outline-none truncate hover:bg-bordy hover:border-texty/50 transition-all">press
+                            a key</button>
                     </div>
+
                     <div class="flex justify-between items-center">
-                        <span class="text-texty text-sm md:text-base">redirect url</span>
-                        <input type="text" id="panicurlbox" placeholder="https://classroom.google.com" class="bg-bggy text-texty border border-bordy px-2 md:px-3 py-1 rounded w-32 md:w-48 text-xs md:text-sm outline-none shadow-inner">
+                        <span class="text-texty text-sm md:text-base font-medium">panic mode</span>
+                        <div class="flex gap-1.5 bg-bggy p-1 rounded-lg border border-bordy">
+                            <button id="panicmode_embed"
+                                class="px-2.5 py-1 text-xs md:text-sm font-bold rounded transition-all bg-texty text-bggy shadow">embed
+                                overlay</button>
+                            <button id="panicmode_redirect"
+                                class="px-2.5 py-1 text-xs md:text-sm rounded transition-all text-texty opacity-70 hover:opacity-100">redirect</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-texty text-sm font-medium">quick presets</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button
+                                class="panicpresetbtn px-2.5 py-1 text-xs bg-bggy hover:bg-bordy text-texty border border-bordy rounded-md transition-colors lowercase"
+                                data-url="https://classroom.google.com" data-title="Google Classroom"
+                                data-icon="https://ssl.gstatic.com/classroom/favicon.png">classroom</button>
+                            <button
+                                class="panicpresetbtn px-2.5 py-1 text-xs bg-bggy hover:bg-bordy text-texty border border-bordy rounded-md transition-colors lowercase"
+                                data-url="https://docs.google.com" data-title="Google Docs"
+                                data-icon="https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico">docs</button>
+                            <button
+                                class="panicpresetbtn px-2.5 py-1 text-xs bg-bggy hover:bg-bordy text-texty border border-bordy rounded-md transition-colors lowercase"
+                                data-url="https://canvas.instructure.com" data-title="Canvas LMS"
+                                data-icon="https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico">canvas</button>
+                            <button
+                                class="panicpresetbtn px-2.5 py-1 text-xs bg-bggy hover:bg-bordy text-texty border border-bordy rounded-md transition-colors lowercase"
+                                data-url="https://en.wikipedia.org" data-title="Wikipedia"
+                                data-icon="https://en.wikipedia.org/static/favicon/wikipedia.ico">wikipedia</button>
+                            <button
+                                class="panicpresetbtn px-2.5 py-1 text-xs bg-bggy hover:bg-bordy text-texty border border-bordy rounded-md transition-colors lowercase"
+                                data-url="https://www.bing.com" data-title="Bing"
+                                data-icon="https://www.bing.com/favicon.ico">bing</button>
+                            <button
+                                class="panicpresetbtn px-2.5 py-1 text-xs bg-bggy hover:bg-bordy text-texty border border-bordy rounded-md transition-colors lowercase"
+                                data-url="https://www.desmos.com/calculator" data-title="Desmos | Graphing Calculator"
+                                data-icon="https://www.desmos.com/favicon.ico">desmos</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <span class="text-texty text-xs opacity-70">target embed / redirect url</span>
+                        <input type="text" id="panicurlbox" placeholder="https://classroom.google.com"
+                            class="w-full bg-bggy text-texty border border-bordy px-3 py-2 rounded-lg text-xs md:text-sm outline-none focus:border-texty transition-colors font-mono">
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-texty text-xs md:text-sm font-medium">cloak tab title & favicon</span>
+                        <div id="paniccloakswitch"
+                            class="w-12 h-6 bg-texty rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
+                            <div id="paniccloakknob"
+                                class="w-4 h-4 bg-bggy rounded-full absolute top-[3px] left-[26px] transition-all duration-300">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="flex items-center justify-between bg-panny p-4 md:p-6 rounded-2xl w-full max-w-[450px] border border-bordy mt-2 md:mt-6">
+            <div class="flex flex-col gap-4 bg-panny p-4 md:p-6 rounded-2xl w-full border border-bordy mt-2 md:mt-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex flex-col">
+                        <span class="text-base md:text-lg font-medium text-texty flex items-center gap-2">
+                            <svg class="w-4 h-4 text-texty opacity-70" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                            </svg>
+                            auto clicker
+                        </span>
+                        <span class="text-xs text-texty opacity-50">simulate rapid clicks with customizable
+                            hotkey</span>
+                    </div>
+                    <div id="autoclickerswitch"
+                        class="w-14 h-7 bg-bordy rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
+                        <div id="autoclickerknob"
+                            class="w-5 h-5 bg-texty rounded-full absolute top-[2px] left-[3px] transition-all duration-300">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="autoclickeroptions" class="hidden flex-col gap-4 mt-2 border-t border-bordy/50 pt-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-texty text-sm md:text-base font-medium">activation hotkey</span>
+                        <button id="setautoclickkeybtn"
+                            class="bg-bggy text-texty border border-bordy px-3 py-1.5 rounded-lg w-32 md:w-48 text-xs md:text-sm font-mono outline-none truncate hover:bg-bordy hover:border-texty/50 transition-all">v</button>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-texty text-sm font-medium">clicks per second (cps)</span>
+                            <span id="cpsvaluelabel"
+                                class="text-xs font-mono font-medium text-texty bg-bggy border border-bordy px-2 py-0.5 rounded">20
+                                cps</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <input type="range" id="autoclickercpsslider" min="1" max="100" value="20"
+                                class="flex-1 accent-texty cursor-pointer h-2 bg-bggy rounded-lg">
+                            <input type="number" id="autoclickercpsnum" min="1" max="100" value="20"
+                                class="w-16 bg-bggy text-texty border border-bordy px-2 py-1 rounded text-xs md:text-sm font-mono text-center outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <span class="text-texty text-sm md:text-base font-medium">click button</span>
+                        <div class="flex gap-1.5 bg-bggy p-1 rounded-lg border border-bordy">
+                            <button id="autoclick_left"
+                                class="px-2.5 py-1 text-xs md:text-sm font-bold rounded transition-all bg-texty text-bggy shadow">left
+                                click</button>
+                            <button id="autoclick_right"
+                                class="px-2.5 py-1 text-xs md:text-sm rounded transition-all text-texty opacity-70 hover:opacity-100">right
+                                click</button>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <span class="text-texty text-sm md:text-base font-medium">click location</span>
+                        <div class="flex gap-1.5 bg-bggy p-1 rounded-lg border border-bordy">
+                            <button id="autoclick_cursor"
+                                class="px-2.5 py-1 text-xs md:text-sm font-bold rounded transition-all bg-texty text-bggy shadow">cursor
+                                position</button>
+                            <button id="autoclick_center"
+                                class="px-2.5 py-1 text-xs md:text-sm rounded transition-all text-texty opacity-70 hover:opacity-100">screen
+                                center</button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-texty text-xs md:text-sm font-medium">show floating on-screen HUD</span>
+                        <div id="autoclickerhudswitch"
+                            class="w-12 h-6 bg-texty rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
+                            <div id="autoclickerhudknob"
+                                class="w-4 h-4 bg-bggy rounded-full absolute top-[3px] left-[26px] transition-all duration-300">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-texty text-xs md:text-sm font-medium">visual click ripple effect</span>
+                        <div id="autoclickerrippleswitch"
+                            class="w-12 h-6 bg-texty rounded-full relative cursor-pointer border border-bordy transition-colors duration-300 shrink-0">
+                            <div id="autoclickerrippleknob"
+                                class="w-4 h-4 bg-bggy rounded-full absolute top-[3px] left-[26px] transition-all duration-300">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-4 bg-panny p-4 md:p-6 rounded-2xl w-full border border-bordy mt-2 md:mt-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex flex-col">
+                        <span class="text-base md:text-lg font-medium text-texty flex items-center gap-2">
+                            <svg class="w-4 h-4 text-texty opacity-70" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path
+                                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                                </path>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                            </svg>
+                            offline sandbox
+                        </span>
+                        <span id="sandboxstoragereadout" class="text-xs text-texty opacity-50">0 custom games installed
+                            • 0.0 MB in IndexedDB</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mt-1">
+                    <button id="opensandboxsettingsbtn"
+                        class="flex-1 bg-bggy hover:bg-bordy text-texty border border-bordy font-medium py-2 px-3 rounded-xl text-xs md:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 5v14M5 12h14"></path>
+                        </svg>
+                        manage / install games
+                    </button>
+                    <button id="exportsandboxbackupbtn"
+                        class="bg-bggy hover:bg-bordy text-texty border border-bordy px-3 py-2 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        backup
+                    </button>
+                    <button id="clearsandboxbtn"
+                        class="bg-bggy hover:bg-bordy text-texty opacity-60 hover:opacity-100 border border-bordy px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer">
+                        clear all
+                    </button>
+                </div>
+            </div>
+
+            <div
+                class="flex items-center justify-between bg-panny p-4 md:p-6 rounded-2xl w-full border border-bordy mt-2 md:mt-4">
                 <span class="text-base md:text-lg font-medium text-texty">theme</span>
                 <div class="flex gap-2">
-                    <button id="themelight" class="px-2 md:px-3 py-1 bg-bordy text-texty rounded text-sm md:text-base">light</button>
-                    <button id="themedark" class="px-2 md:px-3 py-1 bg-bordy text-texty rounded text-sm md:text-base">dark</button>
-                    <button id="themecustom" class="px-2 md:px-3 py-1 bg-bordy text-texty rounded text-sm md:text-base">custom</button>
+                    <button id="themelight"
+                        class="px-2 md:px-3 py-1 bg-bordy text-texty rounded text-sm md:text-base">light</button>
+                    <button id="themedark"
+                        class="px-2 md:px-3 py-1 bg-bordy text-texty rounded text-sm md:text-base">dark</button>
+                    <button id="themecustom"
+                        class="px-2 md:px-3 py-1 bg-bordy text-texty rounded text-sm md:text-base">custom</button>
                 </div>
             </div>
-            
-            <div id="custompickerbox" class="hidden flex-col gap-4 bg-panny p-4 md:p-6 rounded-2xl w-full max-w-[450px] border border-bordy">
+
+            <div id="custompickerbox"
+                class="hidden flex-col gap-4 bg-panny p-4 md:p-6 rounded-2xl w-full border border-bordy">
                 <div class="flex justify-between items-center">
                     <span class="text-texty text-sm md:text-base">background image (url)</span>
-                    <input type="text" id="pickbgimg" placeholder="https://..." class="bg-bggy text-texty border border-bordy px-2 py-1 rounded w-32 md:w-48 text-xs md:text-sm outline-none">
+                    <input type="text" id="pickbgimg" placeholder="https://..."
+                        class="bg-bggy text-texty border border-bordy px-2 py-1 rounded w-32 md:w-48 text-xs md:text-sm outline-none">
                 </div>
                 <div class="flex justify-between items-center">
                     <span class="text-texty text-sm md:text-base">background color</span>
@@ -298,54 +722,101 @@
         </div>
     </div>
 
-    <div id="thetvtab" class="hidden flex-1 px-4 md:px-8 py-4 gap-6 min-h-0 transition-all duration-300 opacity-0 translate-y-4 scale-95 flex-col bg-[#141414]">
-        <div class="flex items-center gap-2 md:gap-4 bg-[#222] p-2 md:p-3 rounded-md shrink-0 focus-within:bg-[#333] transition-colors max-w-2xl mx-auto w-full border border-transparent focus-within:border-white/50">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" class="opacity-50 shrink-0 w-5 h-5 md:w-6 md:h-6"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="tvsearchinput" placeholder="Movies, TV shows..." class="bg-transparent border-none outline-none text-white w-full text-base md:text-lg placeholder-white/40 font-medium">
+    <div id="thetvtab"
+        class="hidden flex-1 px-4 md:px-8 py-4 gap-6 min-h-0 transition-all duration-300 opacity-0 translate-y-4 scale-95 flex-col bg-[#141414]">
+        <div
+            class="flex items-center gap-2 md:gap-4 bg-[#222] p-2 md:p-3 rounded-md shrink-0 focus-within:bg-[#333] transition-colors max-w-2xl mx-auto w-full border border-transparent focus-within:border-white/50">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+                class="opacity-50 shrink-0 w-5 h-5 md:w-6 md:h-6">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="tvsearchinput" placeholder="Movies, TV shows..."
+                class="bg-transparent border-none outline-none text-white w-full text-base md:text-lg placeholder-white/40 font-medium">
         </div>
-        <div id="tvbigassbox" class="flex-1 flex flex-wrap gap-4 content-start overflow-y-auto hidemyscroll pb-32 justify-center md:justify-start"></div>
+        <div id="tvbigassbox"
+            class="flex-1 flex flex-wrap gap-4 content-start overflow-y-auto hidemyscroll pb-32 justify-center md:justify-start">
+        </div>
     </div>
 
-    <div id="browsertab" class="hidden flex-1 min-h-0 transition-all duration-300 opacity-0 translate-y-4 scale-95 flex-col">
+    <div id="browsertab"
+        class="hidden flex-1 min-h-0 transition-all duration-300 opacity-0 translate-y-4 scale-95 flex-col">
         <iframe id="browseriframe" class="w-full h-full border-0 bg-white"></iframe>
     </div>
 
-    <div id="gamewindow" class="hidden fixed inset-0 z-[9999] bg-black flex flex-col opacity-0 transition-opacity duration-300">
+    <div id="gamewindow"
+        class="hidden fixed inset-0 z-[9999] bg-black flex flex-col opacity-0 transition-opacity duration-300">
         <div class="flex items-center justify-between p-2 md:p-4 bg-panny border-b border-bordy shrink-0">
-            <div class="text-texty font-bold tracking-wide truncate max-w-[150px] md:max-w-md text-sm md:text-base" id="whatgameisit"></div>
+            <div class="text-texty font-bold tracking-wide truncate max-w-[150px] md:max-w-md text-sm md:text-base"
+                id="whatgameisit"></div>
             <div class="flex items-center gap-3 md:gap-4 shrink-0">
-                <svg id="popoutthegamebtn" class="w-6 h-6 md:w-7 md:h-7 text-texty cursor-pointer hover:opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                <svg id="embiggenbtn" class="w-6 h-6 md:w-7 md:h-7 text-texty cursor-pointer hover:opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
-                <svg id="killgamebtn" class="w-7 h-7 md:w-8 md:h-8 text-texty cursor-pointer hover:opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <svg id="popoutthegamebtn" class="w-6 h-6 md:w-7 md:h-7 text-texty cursor-pointer hover:opacity-70"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                </svg>
+                <svg id="embiggenbtn" class="w-6 h-6 md:w-7 md:h-7 text-texty cursor-pointer hover:opacity-70"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4">
+                    </path>
+                </svg>
+                <svg id="killgamebtn" class="w-7 h-7 md:w-8 md:h-8 text-texty cursor-pointer hover:opacity-70"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                    </path>
+                </svg>
             </div>
         </div>
         <div id="iframecontainer" class="w-full flex-1 flex flex-col relative bg-black">
         </div>
     </div>
 
-    <div id="ohshitbox" class="fixed bottom-4 right-4 w-64 md:w-96 max-h-64 overflow-y-auto z-[99999] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="ohshitbox"
+        class="fixed bottom-4 right-4 w-64 md:w-96 max-h-64 overflow-y-auto z-[99999] flex flex-col gap-2 pointer-events-none">
+    </div>
 
-    <div id="tvwarningbox" class="hidden fixed inset-0 z-[999999] bg-black/80 flex items-center justify-center backdrop-blur-sm p-4">
-        <div class="bg-[#141414] border border-[#333] p-6 md:p-8 rounded-xl max-w-lg w-full flex flex-col gap-4 md:gap-6 shadow-2xl relative">
+    <div id="tvwarningbox"
+        class="hidden fixed inset-0 z-[999999] bg-black/80 flex items-center justify-center backdrop-blur-sm p-4">
+        <div
+            class="bg-[#141414] border border-[#333] p-6 md:p-8 rounded-xl max-w-lg w-full flex flex-col gap-4 md:gap-6 shadow-2xl relative">
             <div class="text-xl md:text-2xl font-black text-white flex items-center gap-3">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                    </path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
                 hold up!
             </div>
             <div class="text-white/80 text-sm md:text-base leading-relaxed">
-                before you watch stuff here, you <b class="text-red-400">ABSOLUTELY NEED AN ADBLOCKER</b> (like uBlock Origin). <br><br>
-                if you don't have one, you're going to get hit with nasty popups and redirects. don't say i didn't warn you.
+                before you watch stuff here, you <b class="text-red-400">ABSOLUTELY NEED AN ADBLOCKER</b> (like uBlock
+                Origin). <br><br>
+                if you don't have one, you're going to get hit with nasty popups and redirects. don't say i didn't warn
+                you.
             </div>
             <div class="flex gap-4 mt-2">
-                <button id="nvmimscaredbtn" class="flex-1 bg-[#333] text-white py-2 md:py-3 rounded font-bold hover:bg-[#444] transition-all text-sm md:text-base">go back</button>
-                <button id="igotanadblockerbtn" class="flex-1 bg-white text-black py-2 md:py-3 rounded font-bold hover:bg-white/80 transition-all text-sm md:text-base">i have one</button>
+                <button id="nvmimscaredbtn"
+                    class="flex-1 bg-[#333] text-white py-2 md:py-3 rounded font-bold hover:bg-[#444] transition-all text-sm md:text-base">go
+                    back</button>
+                <button id="igotanadblockerbtn"
+                    class="flex-1 bg-white text-black py-2 md:py-3 rounded font-bold hover:bg-white/80 transition-all text-sm md:text-base">i
+                    have one</button>
             </div>
         </div>
     </div>
 
-    <div id="tvpickerbox" class="hidden fixed inset-0 z-[999999] bg-black/80 flex items-center justify-center backdrop-blur-sm p-4">
-        <div class="bg-[#141414] rounded-xl w-full max-w-[600px] max-h-[90vh] overflow-y-auto hidemyscroll flex flex-col shadow-2xl border border-[#333] relative">
-            <button id="nvmcancelpickerbtn" class="absolute top-2 md:top-4 right-2 md:right-4 z-50 bg-[#181818] rounded-full p-2 hover:bg-white/20 transition-colors">
-                <svg width="20" height="20" md:width="24" md:height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    <div id="tvpickerbox"
+        class="hidden fixed inset-0 z-[999999] bg-black/80 flex items-center justify-center backdrop-blur-sm p-4">
+        <div
+            class="bg-[#141414] rounded-xl w-full max-w-[600px] max-h-[90vh] overflow-y-auto hidemyscroll flex flex-col shadow-2xl border border-[#333] relative">
+            <button id="nvmcancelpickerbtn"
+                class="absolute top-2 md:top-4 right-2 md:right-4 z-50 bg-[#181818] rounded-full p-2 hover:bg-white/20 transition-colors">
+                <svg width="20" height="20" md:width="24" md:height="24" viewBox="0 0 24 24" fill="none" stroke="white"
+                    stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
             </button>
 
             <div class="relative w-full h-40 md:h-64 bg-black shrink-0">
@@ -358,31 +829,235 @@
 
             <div class="p-4 md:p-8 flex flex-col gap-4 md:gap-6">
                 <p id="tvpickerdesc" class="text-white/80 text-xs md:text-sm leading-relaxed line-clamp-4"></p>
-                
+
                 <div id="tvseasonstuff" class="flex gap-4 md:gap-6 items-end">
                     <div class="flex flex-col gap-1 md:gap-2 flex-1 overflow-hidden">
-                        <span class="text-white/50 text-[10px] md:text-xs font-bold uppercase tracking-wider">Season</span>
-                        <div class="bg-[#333] rounded px-2 md:px-3 py-1.5 md:py-2 border border-[#444] focus-within:border-white transition-colors">
-                            <select id="tvseasnnum" class="bg-transparent border-none outline-none text-white w-full font-bold text-sm md:text-base cursor-pointer truncate"></select>
+                        <span
+                            class="text-white/50 text-[10px] md:text-xs font-bold uppercase tracking-wider">Season</span>
+                        <div
+                            class="bg-[#333] rounded px-2 md:px-3 py-1.5 md:py-2 border border-[#444] focus-within:border-white transition-colors">
+                            <select id="tvseasnnum"
+                                class="bg-transparent border-none outline-none text-white w-full font-bold text-sm md:text-base cursor-pointer truncate"></select>
                         </div>
                     </div>
                     <div class="flex flex-col gap-1 md:gap-2 flex-1 overflow-hidden">
-                        <span class="text-white/50 text-[10px] md:text-xs font-bold uppercase tracking-wider">Episode</span>
-                        <div class="bg-[#333] rounded px-2 md:px-3 py-1.5 md:py-2 border border-[#444] focus-within:border-white transition-colors">
-                            <select id="tvepisodenum" class="bg-transparent border-none outline-none text-white w-full font-bold text-sm md:text-base cursor-pointer truncate"></select>
+                        <span
+                            class="text-white/50 text-[10px] md:text-xs font-bold uppercase tracking-wider">Episode</span>
+                        <div
+                            class="bg-[#333] rounded px-2 md:px-3 py-1.5 md:py-2 border border-[#444] focus-within:border-white transition-colors">
+                            <select id="tvepisodenum"
+                                class="bg-transparent border-none outline-none text-white w-full font-bold text-sm md:text-base cursor-pointer truncate"></select>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-3 md:gap-4 mt-2 text-white/70 text-xs md:text-sm font-medium">
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors"><input type="radio" name="watchmode" value="blank" checked class="w-4 h-4 accent-white"> About:Blank</label>
-                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors"><input type="radio" name="watchmode" value="newtab" class="w-4 h-4 accent-white"> New Tab</label>
+                <div
+                    class="flex flex-wrap items-center gap-3 md:gap-4 mt-2 text-white/70 text-xs md:text-sm font-medium">
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors"><input
+                            type="radio" name="watchmode" value="blank" checked class="w-4 h-4 accent-white">
+                        About:Blank</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors"><input
+                            type="radio" name="watchmode" value="newtab" class="w-4 h-4 accent-white"> New Tab</label>
                 </div>
 
                 <div class="flex gap-4 mt-2">
-                    <button id="watchthetvbtn" class="flex-1 bg-white text-black py-2 md:py-3 rounded font-bold hover:bg-white/80 transition-all flex items-center justify-center gap-2 text-base md:text-lg">
-                        <svg width="20" height="20" md:width="24" md:height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <button id="watchthetvbtn"
+                        class="flex-1 bg-white text-black py-2 md:py-3 rounded font-bold hover:bg-white/80 transition-all flex items-center justify-center gap-2 text-base md:text-lg">
+                        <svg width="20" height="20" md:width="24" md:height="24" viewBox="0 0 24 24"
+                            fill="currentColor">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
                         Play
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sandboxdropzone"
+        class="hidden fixed inset-0 z-[99999999] bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-6 border-4 border-dashed border-cyan-400 m-4 md:m-8 rounded-3xl transition-all duration-300 dropzone-active pointer-events-auto">
+        <div
+            class="bg-panny/95 border border-cyan-400/50 p-8 md:p-12 rounded-3xl flex flex-col items-center text-center max-w-lg shadow-2xl">
+            <div
+                class="w-20 h-20 bg-cyan-500/20 rounded-full flex items-center justify-center text-cyan-400 mb-4 animate-bounce">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-black text-white mb-2">Drop Game Files Here</h2>
+            <p class="text-white/80 text-sm md:text-base leading-relaxed mb-4">Drop single <b
+                    class="text-cyan-300">.html</b> games or <b class="text-purple-300">.zip</b> game bundles to install
+                directly into your offline IndexedDB sandbox.</p>
+            <span
+                class="text-xs font-mono text-cyan-400 bg-cyan-950/60 border border-cyan-800/80 px-3 py-1 rounded-full">Works
+                100% Offline • Persistent Storage</span>
+        </div>
+    </div>
+
+    <div id="panicembedoverlay" class="hidden fixed inset-0 z-[99999999] bg-black flex flex-col">
+        <div id="panicstealthbar"
+            class="absolute top-2 right-4 z-50 flex items-center gap-3 bg-black/80 hover:bg-black/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20 text-white text-xs opacity-20 hover:opacity-100 transition-all duration-200 shadow-xl cursor-default group">
+            <span class="flex items-center gap-1.5"><span
+                    class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Stealth Active</span>
+            <span class="opacity-60">|</span>
+            <span>Press <kbd id="panicexitkeylabel"
+                    class="bg-white/20 px-1.5 py-0.5 rounded font-mono text-white text-[11px] font-bold">`</kbd> to
+                exit</span>
+            <button id="exitpanicbtn"
+                class="bg-red-600/80 hover:bg-red-600 px-2 py-0.5 rounded text-[11px] font-bold text-white transition-colors cursor-pointer ml-1">Exit</button>
+        </div>
+        <iframe id="paniciframe" class="w-full h-full border-0 bg-white"
+            allow="fullscreen; camera; microphone; autoplay"></iframe>
+    </div>
+
+    <div id="autoclickripplecontainer" class="fixed inset-0 pointer-events-none z-[99999998]"></div>
+
+    <div id="autoclickerhud"
+        class="hidden fixed bottom-6 left-6 z-[9999999] bg-panny border border-bordy text-texty rounded-xl p-2 px-3 shadow-2xl flex items-center gap-3 cursor-grab select-none active:cursor-grabbing text-xs transition-colors">
+        <div class="flex items-center gap-1 opacity-30 hover:opacity-70 cursor-grab" title="drag hud">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="8" cy="6" r="2" />
+                <circle cx="16" cy="6" r="2" />
+                <circle cx="8" cy="12" r="2" />
+                <circle cx="16" cy="12" r="2" />
+                <circle cx="8" cy="18" r="2" />
+                <circle cx="16" cy="18" r="2" />
+            </svg>
+        </div>
+        <div class="flex items-center gap-2">
+            <div id="autoclickerindicator" class="w-2 h-2 rounded-full bg-texty opacity-30 transition-all"></div>
+            <span class="font-medium text-texty lowercase">autoclicker</span>
+            <span id="autoclickerhudstatus"
+                class="bg-bggy border border-bordy px-1.5 py-0.5 rounded text-[10px] opacity-60 font-mono lowercase">off</span>
+        </div>
+        <div class="opacity-40 text-[11px] font-mono flex items-center gap-1.5">
+            <span>[<span id="autoclickerhudkey">v</span>]</span>
+            <span>•</span>
+            <span id="autoclickerhudcps">20 cps</span>
+            <span>•</span>
+            <span id="autoclickerhudbtn">left</span>
+            <span>•</span>
+            <span id="autoclickerhudwhere">page</span>
+        </div>
+        <button id="autoclickertogglebtn"
+            class="bg-bggy hover:bg-bordy border border-bordy text-texty px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer active:scale-95">start</button>
+    </div>
+
+    <div id="sandboxmodal"
+        class="hidden fixed inset-0 z-[999999] bg-black/80 flex items-center justify-center backdrop-blur-sm p-4">
+        <div
+            class="bg-panny rounded-2xl w-full max-w-[650px] max-h-[90vh] overflow-hidden flex flex-col shadow-2xl border border-bordy relative text-texty">
+
+            <div class="flex items-center justify-between p-4 md:p-5 border-b border-bordy bg-bggy/40">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-bggy border border-bordy flex items-center justify-center text-texty">
+                        <svg class="w-4 h-4 text-texty opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                            </path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base md:text-lg font-medium lowercase">offline sandbox</h2>
+                        <p class="text-xs text-texty opacity-50 lowercase">install and play custom games locally in
+                            indexeddb</p>
+                    </div>
+                </div>
+                <button id="closesandboxmodalbtn"
+                    class="bg-bggy hover:bg-bordy text-texty rounded-xl p-2 transition-colors cursor-pointer">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-4 md:p-5 overflow-y-auto hidemyscroll flex flex-col gap-5 flex-1">
+
+                <div id="modaluploadzone"
+                    class="border border-dashed border-bordy hover:border-texty/60 bg-bggy/40 hover:bg-bggy/70 p-6 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-colors group">
+                    <input type="file" id="modalfileinput" accept=".html,.htm,.zip" class="hidden">
+                    <div
+                        class="w-10 h-10 bg-bggy border border-bordy text-texty rounded-full flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <span class="text-sm font-medium text-texty lowercase">click or drag & drop game file</span>
+                    <span class="text-xs text-texty opacity-50 mt-1 lowercase">supports standalone html (.html) and zip
+                        game bundles (.zip)</span>
+                </div>
+
+                <div id="modalcustommetabox"
+                    class="hidden flex-col gap-3 bg-bggy/40 p-4 rounded-xl border border-bordy">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-texty lowercase">game details</span>
+                        <span id="selectedfilelabel" class="text-xs font-mono opacity-50 truncate max-w-[200px]"></span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs opacity-50 mb-1 lowercase">game title</label>
+                            <input type="text" id="modalcustomtitle" placeholder="my custom game"
+                                class="w-full bg-panny text-texty border border-bordy px-3 py-1.5 rounded-lg text-xs md:text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs opacity-50 mb-1 lowercase">categories (comma separated)</label>
+                            <input type="text" id="modalcustomgenres" placeholder="custom, offline, arcade"
+                                class="w-full bg-panny text-texty border border-bordy px-3 py-1.5 rounded-lg text-xs md:text-sm outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs opacity-50 mb-1 lowercase">cover image url (optional)</label>
+                        <input type="text" id="modalcustomcover" placeholder="https://... or leave empty"
+                            class="w-full bg-panny text-texty border border-bordy px-3 py-1.5 rounded-lg text-xs md:text-sm outline-none">
+                    </div>
+                    <button id="modalinstallgamebtn"
+                        class="w-full bg-bggy hover:bg-bordy text-texty border border-bordy font-medium py-2 px-4 rounded-xl text-xs md:text-sm transition-colors cursor-pointer flex items-center justify-center gap-2 mt-1">
+                        install game
+                    </button>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-texty opacity-70 lowercase">installed offline games</span>
+                        <span id="modalinstalledcount" class="text-xs opacity-50 font-mono">0 games</span>
+                    </div>
+
+                    <div id="modalinstalledgameslist"
+                        class="flex flex-col gap-2 max-h-52 overflow-y-auto hidemyscroll pr-1">
+
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="p-4 border-t border-bordy bg-bggy/40 flex flex-col md:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs opacity-50">
+                    <span id="modalstoragegauge">indexeddb: 0.0 mb used</span>
+                </div>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <button id="modalexportallbtn"
+                        class="flex-1 md:flex-initial bg-bggy hover:bg-bordy text-texty border border-bordy px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer lowercase">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        backup all
+                    </button>
+                    <button id="modalclearallbtn"
+                        class="flex-1 md:flex-initial bg-bggy hover:bg-bordy text-texty opacity-60 hover:opacity-100 border border-bordy px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer lowercase">
+                        clear all
                     </button>
                 </div>
             </div>
@@ -394,7 +1069,7 @@
         let fakeworksite = document.getElementById("fakecorp");
         let mathscreeny = document.getElementById("mathscreen");
         let typednums = "";
-        
+
         let chosendisguise = Math.random() > 0.5 ? "edu" : "corp";
 
         if (chosendisguise === "edu") {
@@ -410,22 +1085,22 @@
         document.querySelectorAll(".clickynum").forEach(b => {
             b.addEventListener("click", () => {
                 let v = b.innerText;
-                if(v === "C") {
+                if (v === "C") {
                     typednums = "";
-                } else if(v === "=") {
+                } else if (v === "=") {
                     try {
                         typednums = eval(typednums).toString();
-                    } catch(e) {
+                    } catch (e) {
                         typednums = "ERR";
                     }
                 } else {
-                    if(typednums === "ERR") typednums = "";
+                    if (typednums === "ERR") typednums = "";
                     typednums += v;
                 }
-                
+
                 mathscreeny.innerText = typednums;
 
-                if(typednums === "2134") {
+                if (typednums === "2134") {
                     fakeschoolsite.remove();
                     document.title = "xtal";
                     ogtitle = "xtal";
@@ -435,10 +1110,10 @@
         });
 
         let pushcorplogin = document.getElementById("corploginbtn");
-        if(pushcorplogin) {
+        if (pushcorplogin) {
             pushcorplogin.addEventListener("click", () => {
                 let p = document.getElementById("corppass").value;
-                if(p === "2134") {
+                if (p === "2134") {
                     fakeworksite.remove();
                     document.title = "xtal";
                     ogtitle = "xtal";
@@ -455,9 +1130,9 @@
 
         let demgoodapps = [
             {
-                title: "TikTok",
+                title: "tik-tok",
                 imageCover: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Tiktok_icon.svg/3840px-Tiktok_icon.svg.png",
-                url: "./browser/embed.html#https://tiktok.com",
+                url: "./browser/embed.html#https://dglrdg9r.com",
                 genres: ["social"],
                 nsfw: "nah",
                 isApp: true
@@ -465,7 +1140,7 @@
             {
                 title: "Easyfun.gg",
                 imageCover: "https://s3-eu-west-1.amazonaws.com/tpd/logos/66c9e3066557657d6b43686b/0x0.png",
-                url: "./browser/embed.html#https://www.easyfun.gg/",
+                url: "./browser/embed.html#https://www.ZWFzeWZ1bg==.gg/",
                 genres: ["gaming"],
                 nsfw: "nah",
                 isApp: true
@@ -473,24 +1148,8 @@
             {
                 title: "Spotify",
                 imageCover: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Spotify_icon.svg/960px-Spotify_icon.svg.png?_=20220821125323",
-                url: "./browser/embed.html#https://www.spotify.com",
+                url: "./browser/embed.html#https://www.c3BvdGlmeQ==.com",
                 genres: ["music"],
-                nsfw: "nah",
-                isApp: true
-            },
-            {
-                title: "Cine's Steam",
-                imageCover: "https://freepngimg.com/download/temp_jpeg/89656-and-icons-circle-computer-black-white-steam.jpeg",
-                url: "./browser/embed.html#https://cinesteam.cine-softwares.workers.dev/",
-                genres: ["gaming", "tools"],
-                nsfw: "nah",
-                isApp: true
-            },
-            {
-                title: "Windows 10 Emulator",
-                imageCover: "http://cdn.jsdelivr.net/gh/dahahe1/test/windows-10.png",
-                url: "./browser/embed.html#https://terminator.aeza.net/en/",
-                genres: ["tools", "misc"],
                 nsfw: "nah",
                 isApp: true
             }
@@ -500,7 +1159,7 @@
         let ogfavicon = "";
         let setfavicon = (url) => {
             let l = document.querySelector("link[rel~='icon']");
-            if(!l) {
+            if (!l) {
                 l = document.createElement("link");
                 l.rel = "icon";
                 document.head.appendChild(l);
@@ -513,10 +1172,10 @@
         let theapps = document.getElementById("appstab");
         let thesetts = document.getElementById("settingstab");
         let thetvshit = document.getElementById("thetvtab");
-        
+
         let thebrwsr = document.getElementById("browsertab");
         let brwsriframe = document.getElementById("browseriframe");
-        
+
         brwsriframe.src = "./browser/index.html";
 
         let whichtabrn = "home";
@@ -538,16 +1197,67 @@
         let ispanicon = localStorage.getItem("xtal_panicon") === "yeah";
         let thepanickey = localStorage.getItem("xtal_panickey") || "`";
         let thepanicurl = localStorage.getItem("xtal_panicurl") || "https://classroom.google.com";
+        let thepanicmode = localStorage.getItem("xtal_panicmode") || "embed";
+        let thepaniccloak = localStorage.getItem("xtal_paniccloak") !== "nah";
+        let thepanictitle = localStorage.getItem("xtal_panictitle") || "Google Classroom";
+        let thepanicicon = localStorage.getItem("xtal_panicicon") || "https://ssl.gstatic.com/classroom/favicon.png";
+        let isPanicActive = false;
+        let prePanicTitle = "";
+        let prePanicFavicon = "";
 
         let panictogglr = document.getElementById("panicswitch");
         let panicnugg = document.getElementById("panicnugget");
         let panicopts = document.getElementById("panicoptions");
         let setkeybtn = document.getElementById("setpanickeybtn");
         let purlbox = document.getElementById("panicurlbox");
+        let paniccloak_togglr = document.getElementById("paniccloakswitch");
+        let paniccloak_nugg = document.getElementById("paniccloakknob");
 
         setkeybtn.innerText = thepanickey;
         purlbox.value = thepanicurl;
         if (ispanicon) panicopts.classList.remove("hidden");
+
+        let isautoclickeron = localStorage.getItem("xtal_ac_on") === "yeah";
+        let autoclickerkey = localStorage.getItem("xtal_ac_key") || "v";
+        let autoclickercps = parseInt(localStorage.getItem("xtal_ac_cps") || "20");
+        let autoclickerbtn = localStorage.getItem("xtal_ac_btn") || "left";
+        let autoclickertarget = localStorage.getItem("xtal_ac_target") || "cursor";
+        let autoclickerripple = localStorage.getItem("xtal_ac_ripple") !== "nah";
+        let autoclickerhudvisible = localStorage.getItem("xtal_ac_hud") !== "nah";
+
+        let isAutoClickingRunning = false;
+        let autoClickIntervalId = null;
+        let currentCursorX = window.innerWidth / 2;
+        let currentCursorY = window.innerHeight / 2;
+        let islisteningforautoclickkey = false;
+        let acLastHoverTarget = null;
+        let acLastRippleAt = 0;
+        let acNextClickAt = 0;
+        let acTimerId = null;
+        let acFrameScanId = null;
+        let acHitScope = "page";
+        let acWarnedAboutBlocked = false;
+
+        let autoclick_togglr = document.getElementById("autoclickerswitch");
+        let autoclick_nugg = document.getElementById("autoclickerknob");
+        let autoclick_opts = document.getElementById("autoclickeroptions");
+        let setackeybtn = document.getElementById("setautoclickkeybtn");
+        let accpsslider = document.getElementById("autoclickercpsslider");
+        let accpsnum = document.getElementById("autoclickercpsnum");
+        let achud_togglr = document.getElementById("autoclickerhudswitch");
+        let achud_nugg = document.getElementById("autoclickerhudknob");
+        let acripple_togglr = document.getElementById("autoclickerrippleswitch");
+        let acripple_nugg = document.getElementById("autoclickerrippleknob");
+
+        if (setackeybtn) setackeybtn.innerText = autoclickerkey.toUpperCase();
+        if (accpsslider) accpsslider.value = autoclickercps;
+        if (accpsnum) accpsnum.value = autoclickercps;
+        if (isautoclickeron && autoclick_opts) autoclick_opts.classList.remove("hidden");
+
+        const SANDBOX_DB_NAME = "xtal_offline_sandbox_db";
+        const SANDBOX_DB_VERSION = 1;
+        const SANDBOX_STORE = "custom_games";
+        let stagedSandboxFile = null;
 
         let whatisthetheme = localStorage.getItem("xtal_theme") || "dark";
         let cbg = localStorage.getItem("xtal_cbg") || "#150030";
@@ -588,7 +1298,7 @@
 
         let applydathang = () => {
             let r = document.documentElement;
-            if(whatisthetheme === "light") {
+            if (whatisthetheme === "light") {
                 document.body.style.backgroundImage = "";
                 document.body.classList.add("slidybg");
                 r.style.setProperty("--texty", "#0f3b4c");
@@ -598,7 +1308,7 @@
                 r.style.setProperty("--pannytrans", "rgba(255, 255, 255, 0.2)");
                 r.style.setProperty("--bordy", "rgba(255, 255, 255, 0.6)");
                 document.querySelector('meta[name="theme-color"]').setAttribute('content', '#35add9');
-            } else if(whatisthetheme === "dark") {
+            } else if (whatisthetheme === "dark") {
                 document.body.style.backgroundImage = "";
                 document.body.classList.add("slidybg");
                 r.style.setProperty("--texty", "#ffffff");
@@ -608,7 +1318,7 @@
                 r.style.setProperty("--pannytrans", "rgba(17, 17, 17, 0.4)");
                 r.style.setProperty("--bordy", "#222222");
                 document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0a0a0a');
-            } else if(whatisthetheme === "custom") {
+            } else if (whatisthetheme === "custom") {
                 if (cbgimg && cbgimg.trim() !== "") {
                     document.body.style.backgroundImage = `url(${cbgimg})`;
                     document.body.style.backgroundSize = "cover";
@@ -626,13 +1336,13 @@
                 r.style.setProperty("--bordy", ctext);
                 document.querySelector('meta[name="theme-color"]').setAttribute('content', cbg);
             }
-            
+
             let themebuttons = [
                 { id: "themelight", match: "light" },
                 { id: "themedark", match: "dark" },
                 { id: "themecustom", match: "custom" }
             ];
-            
+
             themebuttons.forEach(btn => {
                 let el = document.getElementById(btn.id);
                 if (el) {
@@ -650,7 +1360,7 @@
         document.getElementById("themelight").onclick = () => { whatisthetheme = "light"; localStorage.setItem("xtal_theme", "light"); applydathang(); document.getElementById("custompickerbox").classList.add("hidden"); };
         document.getElementById("themedark").onclick = () => { whatisthetheme = "dark"; localStorage.setItem("xtal_theme", "dark"); applydathang(); document.getElementById("custompickerbox").classList.add("hidden"); };
         document.getElementById("themecustom").onclick = () => { whatisthetheme = "custom"; localStorage.setItem("xtal_theme", "custom"); applydathang(); document.getElementById("custompickerbox").classList.remove("hidden"); };
-        
+
         let pbg = document.getElementById("pickbg");
         let ptxt = document.getElementById("picktext");
         let pbgimgy = document.getElementById("pickbgimg");
@@ -658,18 +1368,18 @@
         ptxt.value = ctext;
         pbgimgy.value = cbgimg;
 
-        pbg.oninput = (e) => { cbg = e.target.value; localStorage.setItem("xtal_cbg", cbg); if(whatisthetheme==="custom") applydathang(); };
-        ptxt.oninput = (e) => { ctext = e.target.value; localStorage.setItem("xtal_ctext", ctext); if(whatisthetheme==="custom") applydathang(); };
-        pbgimgy.oninput = (e) => { cbgimg = e.target.value; localStorage.setItem("xtal_bgimg", cbgimg); if(whatisthetheme==="custom") applydathang(); };
+        pbg.oninput = (e) => { cbg = e.target.value; localStorage.setItem("xtal_cbg", cbg); if (whatisthetheme === "custom") applydathang(); };
+        ptxt.oninput = (e) => { ctext = e.target.value; localStorage.setItem("xtal_ctext", ctext); if (whatisthetheme === "custom") applydathang(); };
+        pbgimgy.oninput = (e) => { cbgimg = e.target.value; localStorage.setItem("xtal_bgimg", cbgimg); if (whatisthetheme === "custom") applydathang(); };
 
-        if(whatisthetheme === "custom") document.getElementById("custompickerbox").classList.remove("hidden");
+        if (whatisthetheme === "custom") document.getElementById("custompickerbox").classList.remove("hidden");
 
         let updatemodeui = () => {
             document.getElementById("btngrid").classList.toggle("opacity-50", modeislist);
             document.getElementById("btngrid").classList.toggle("opacity-100", !modeislist);
             document.getElementById("btnlist").classList.toggle("opacity-50", !modeislist);
             document.getElementById("btnlist").classList.toggle("opacity-100", modeislist);
-            
+
             let dabox = document.getElementById("bigassbox");
             if (modeislist) {
                 dabox.className = "flex-1 flex flex-col gap-4 content-start overflow-y-auto hidemyscroll pb-32 px-2 md:px-4 pt-2 md:pt-4";
@@ -689,7 +1399,7 @@
         ];
 
         let dirtyjokes = [
-           "i would never put any bad words here i am a good person", "heck", "darn", "shoot", "frick", "dangnabbit", "oh poop", "what the fudge", "son of a biscuit"
+            "i would never put any bad words here i am a good person", "heck", "darn", "shoot", "frick", "dangnabbit", "oh poop", "what the fudge", "son of a biscuit"
         ];
 
         let splashtexty = document.getElementById("funnymsgbox");
@@ -705,14 +1415,14 @@
             if (!thehome.classList.contains("hidden")) {
                 let middleofx = window.innerWidth / 2;
                 let middleofy = window.innerHeight / 2;
-                
+
                 let flippyup = ((e.clientY - middleofy) / middleofy) * -20;
                 let flippyside = ((e.clientX - middleofx) / middleofx) * 20;
                 let scootx = ((e.clientX - middleofx) / middleofx) * 30;
                 let scooty = ((e.clientY - middleofy) / middleofy) * 30;
-                
+
                 gigalogo.style.transform = `rotateX(${flippyup}deg) rotateY(${flippyside}deg) translate3d(${scootx}px, ${scooty}px, 40px)`;
-                
+
                 let textscootx = ((e.clientX - middleofx) / middleofx) * 15;
                 let textscooty = ((e.clientY - middleofy) / middleofy) * 15;
                 splashtexty.style.transform = `translate3d(${textscootx}px, ${textscooty}px, 0px)`;
@@ -734,14 +1444,58 @@
         });
 
         function fliptheborders(btn, knob, status) {
+            if (!btn || !knob) return;
             if (status) {
                 btn.classList.replace("bg-bordy", "bg-texty");
                 knob.classList.replace("left-[3px]", "left-[32px]");
+                knob.classList.replace("left-[2px]", "left-[26px]");
                 knob.classList.replace("bg-texty", "bg-bggy");
             } else {
                 btn.classList.replace("bg-texty", "bg-bordy");
                 knob.classList.replace("left-[32px]", "left-[3px]");
+                knob.classList.replace("left-[26px]", "left-[2px]");
                 knob.classList.replace("bg-bggy", "bg-texty");
+            }
+        }
+
+        function updatepanicmodeui() {
+            let b_embed = document.getElementById("panicmode_embed");
+            let b_red = document.getElementById("panicmode_redirect");
+            if (b_embed && b_red) {
+                if (thepanicmode === "embed") {
+                    b_embed.className = "px-2.5 py-1 text-xs md:text-sm font-bold rounded transition-all bg-texty text-bggy shadow";
+                    b_red.className = "px-2.5 py-1 text-xs md:text-sm rounded transition-all text-texty opacity-70 hover:opacity-100";
+                } else {
+                    b_red.className = "px-2.5 py-1 text-xs md:text-sm font-bold rounded transition-all bg-texty text-bggy shadow";
+                    b_embed.className = "px-2.5 py-1 text-xs md:text-sm rounded transition-all text-texty opacity-70 hover:opacity-100";
+                }
+            }
+        }
+
+        function updateautoclickmodeui() {
+            let b_left = document.getElementById("autoclick_left");
+            let b_right = document.getElementById("autoclick_right");
+            let b_cur = document.getElementById("autoclick_cursor");
+            let b_center = document.getElementById("autoclick_center");
+
+            if (b_left && b_right) {
+                if (autoclickerbtn === "left") {
+                    b_left.className = "px-2.5 py-1 text-xs md:text-sm font-bold rounded transition-all bg-texty text-bggy shadow";
+                    b_right.className = "px-2.5 py-1 text-xs md:text-sm rounded transition-all text-texty opacity-70 hover:opacity-100";
+                } else {
+                    b_right.className = "px-2.5 py-1 text-xs md:text-sm font-bold rounded transition-all bg-texty text-bggy shadow";
+                    b_left.className = "px-2.5 py-1 text-xs md:text-sm rounded transition-all text-texty opacity-70 hover:opacity-100";
+                }
+            }
+
+            if (b_cur && b_center) {
+                if (autoclickertarget === "cursor") {
+                    b_cur.className = "px-2.5 py-1 text-xs md:text-sm font-bold rounded transition-all bg-texty text-bggy shadow";
+                    b_center.className = "px-2.5 py-1 text-xs md:text-sm rounded transition-all text-texty opacity-70 hover:opacity-100";
+                } else {
+                    b_center.className = "px-2.5 py-1 text-xs md:text-sm font-bold rounded transition-all bg-texty text-bggy shadow";
+                    b_cur.className = "px-2.5 py-1 text-xs md:text-sm rounded transition-all text-texty opacity-70 hover:opacity-100";
+                }
             }
         }
 
@@ -750,6 +1504,13 @@
             fliptheborders(swear_togglr, swear_nugget, badwords_on);
             fliptheborders(nsfw_togglr, nsfw_nugget, nasty_on);
             fliptheborders(panictogglr, panicnugg, ispanicon);
+            fliptheborders(paniccloak_togglr, paniccloak_nugg, thepaniccloak);
+            fliptheborders(autoclick_togglr, autoclick_nugg, isautoclickeron);
+            fliptheborders(achud_togglr, achud_nugg, autoclickerhudvisible);
+            fliptheborders(acripple_togglr, acripple_nugg, autoclickerripple);
+            updatepanicmodeui();
+            updateautoclickmodeui();
+            updateAutoClickerHUD();
         }
         updatetoggleui();
 
@@ -781,6 +1542,14 @@
             else panicopts.classList.add("hidden");
         });
 
+        if (paniccloak_togglr) {
+            paniccloak_togglr.addEventListener("click", () => {
+                thepaniccloak = !thepaniccloak;
+                localStorage.setItem("xtal_paniccloak", thepaniccloak ? "yeah" : "nah");
+                updatetoggleui();
+            });
+        }
+
         let islisteningforkey = false;
         setkeybtn.addEventListener("click", () => {
             islisteningforkey = true;
@@ -788,9 +1557,1048 @@
             setkeybtn.classList.add("animate-pulse");
         });
 
+        document.getElementById("panicmode_embed").addEventListener("click", () => {
+            thepanicmode = "embed";
+            localStorage.setItem("xtal_panicmode", "embed");
+            updatepanicmodeui();
+        });
+
+        document.getElementById("panicmode_redirect").addEventListener("click", () => {
+            thepanicmode = "redirect";
+            localStorage.setItem("xtal_panicmode", "redirect");
+            updatepanicmodeui();
+        });
+
+        document.querySelectorAll(".panicpresetbtn").forEach(b => {
+            b.addEventListener("click", () => {
+                thepanicurl = b.getAttribute("data-url");
+                thepanictitle = b.getAttribute("data-title") || "Google Classroom";
+                thepanicicon = b.getAttribute("data-icon") || "";
+                localStorage.setItem("xtal_panicurl", thepanicurl);
+                localStorage.setItem("xtal_panictitle", thepanictitle);
+                localStorage.setItem("xtal_panicicon", thepanicicon);
+                purlbox.value = thepanicurl;
+                yellerror(`Panic preset set: ${b.innerText}`);
+            });
+        });
+
         purlbox.addEventListener("input", (e) => {
             thepanicurl = e.target.value;
             localStorage.setItem("xtal_panicurl", thepanicurl);
+        });
+
+        function triggerPanic() {
+            if (!ispanicon) return;
+            if (thepanicmode === "redirect") {
+                window.location.replace(thepanicurl);
+                return;
+            }
+
+            isPanicActive = true;
+            prePanicTitle = document.title;
+            let favEl = document.querySelector("link[rel~='icon']");
+            prePanicFavicon = favEl ? favEl.href : "";
+
+            let overlay = document.getElementById("panicembedoverlay");
+            let iframe = document.getElementById("paniciframe");
+            let keylabel = document.getElementById("panicexitkeylabel");
+            if (keylabel) keylabel.innerText = thepanickey;
+
+            let gf = document.getElementById("gameframe");
+            if (gf) {
+                try {
+                    let mediaEls = gf.contentDocument ? gf.contentDocument.querySelectorAll("audio, video") : [];
+                    mediaEls.forEach(m => m.pause());
+                } catch (e) { }
+            }
+
+            if (thepaniccloak) {
+                document.title = thepanictitle || "Google Classroom";
+                if (thepanicicon) setfavicon(thepanicicon);
+            }
+
+            iframe.src = thepanicurl;
+            overlay.classList.remove("hidden");
+        }
+
+        function exitPanic() {
+            if (!isPanicActive) return;
+            isPanicActive = false;
+            let overlay = document.getElementById("panicembedoverlay");
+            let iframe = document.getElementById("paniciframe");
+            overlay.classList.add("hidden");
+            iframe.src = "about:blank";
+
+            document.title = prePanicTitle || ogtitle || "xtal";
+            if (prePanicFavicon) {
+                setfavicon(prePanicFavicon);
+            } else if (ogfavicon) {
+                setfavicon(ogfavicon);
+            }
+        }
+
+        document.getElementById("exitpanicbtn").addEventListener("click", exitPanic);
+
+        if (autoclick_togglr) {
+            autoclick_togglr.addEventListener("click", () => {
+                isautoclickeron = !isautoclickeron;
+                localStorage.setItem("xtal_ac_on", isautoclickeron ? "yeah" : "nah");
+                updatetoggleui();
+                if (isautoclickeron) autoclick_opts.classList.remove("hidden");
+                else {
+                    autoclick_opts.classList.add("hidden");
+                    stopAutoClicker();
+                }
+            });
+        }
+
+        if (setackeybtn) {
+            setackeybtn.addEventListener("click", () => {
+                islisteningforautoclickkey = true;
+                setackeybtn.innerText = "listening...";
+                setackeybtn.classList.add("animate-pulse");
+            });
+        }
+
+        if (accpsslider && accpsnum) {
+            accpsslider.addEventListener("input", (e) => {
+                autoclickercps = parseInt(e.target.value) || 20;
+                accpsnum.value = autoclickercps;
+                document.getElementById("cpsvaluelabel").innerText = autoclickercps + " CPS";
+                localStorage.setItem("xtal_ac_cps", autoclickercps);
+                if (isAutoClickingRunning) {
+                    stopAutoClicker();
+                    startAutoClicker();
+                }
+                updateAutoClickerHUD();
+            });
+
+            accpsnum.addEventListener("input", (e) => {
+                let v = Math.min(100, Math.max(1, parseInt(e.target.value) || 1));
+                autoclickercps = v;
+                accpsslider.value = v;
+                document.getElementById("cpsvaluelabel").innerText = v + " CPS";
+                localStorage.setItem("xtal_ac_cps", v);
+                if (isAutoClickingRunning) {
+                    stopAutoClicker();
+                    startAutoClicker();
+                }
+                updateAutoClickerHUD();
+            });
+        }
+
+        document.getElementById("autoclick_left").addEventListener("click", () => {
+            autoclickerbtn = "left";
+            localStorage.setItem("xtal_ac_btn", "left");
+            updateautoclickmodeui();
+            updateAutoClickerHUD();
+        });
+
+        document.getElementById("autoclick_right").addEventListener("click", () => {
+            autoclickerbtn = "right";
+            localStorage.setItem("xtal_ac_btn", "right");
+            updateautoclickmodeui();
+            updateAutoClickerHUD();
+        });
+
+        document.getElementById("autoclick_cursor").addEventListener("click", () => {
+            autoclickertarget = "cursor";
+            localStorage.setItem("xtal_ac_target", "cursor");
+            updateautoclickmodeui();
+        });
+
+        document.getElementById("autoclick_center").addEventListener("click", () => {
+            autoclickertarget = "center";
+            localStorage.setItem("xtal_ac_target", "center");
+            updateautoclickmodeui();
+        });
+
+        if (achud_togglr) {
+            achud_togglr.addEventListener("click", () => {
+                autoclickerhudvisible = !autoclickerhudvisible;
+                localStorage.setItem("xtal_ac_hud", autoclickerhudvisible ? "yeah" : "nah");
+                updatetoggleui();
+            });
+        }
+
+        if (acripple_togglr) {
+            acripple_togglr.addEventListener("click", () => {
+                autoclickerripple = !autoclickerripple;
+                localStorage.setItem("xtal_ac_ripple", autoclickerripple ? "yeah" : "nah");
+                updatetoggleui();
+            });
+        }
+        function actrackcursor(e) {
+            currentCursorX = e.clientX;
+            currentCursorY = e.clientY;
+        }
+
+        window.addEventListener("mousemove", actrackcursor, { passive: true, capture: true });
+        window.addEventListener("pointermove", actrackcursor, { passive: true, capture: true });
+
+        function acDocOf(frameEl) {
+            try {
+                let d = frameEl.contentDocument;
+                if (!d || !d.documentElement) return null;
+                return d;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function acFrameBox(frameEl) {
+            let rekt = frameEl.getBoundingClientRect();
+            let bl = 0, bt = 0, sx = 1, sy = 1;
+            try {
+                let cs = frameEl.ownerDocument.defaultView.getComputedStyle(frameEl);
+                bl = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.paddingLeft) || 0);
+                bt = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.paddingTop) || 0);
+                if (frameEl.offsetWidth) sx = rekt.width / frameEl.offsetWidth;
+                if (frameEl.offsetHeight) sy = rekt.height / frameEl.offsetHeight;
+            } catch (e) { }
+            if (!sx || !isFinite(sx)) sx = 1;
+            if (!sy || !isFinite(sy)) sy = 1;
+            return { left: rekt.left + bl * sx, top: rekt.top + bt * sy, sx: sx, sy: sy };
+        }
+
+        function acToTopCoords(win, x, y) {
+            let guard = 0;
+            while (win && win !== window && guard++ < 12) {
+                let fe = null;
+                try { fe = win.frameElement; } catch (e) { fe = null; }
+                if (!fe) return null;
+                let box = acFrameBox(fe);
+                x = box.left + x * box.sx;
+                y = box.top + y * box.sy;
+                try { win = fe.ownerDocument.defaultView; } catch (e) { return null; }
+            }
+            return win === window ? { x: x, y: y } : null;
+        }
+
+        function acPierceShadow(el, x, y) {
+            let guard = 0;
+            while (el && el.shadowRoot && guard++ < 10) {
+                let inner = null;
+                try { inner = el.shadowRoot.elementFromPoint(x, y); } catch (e) { inner = null; }
+                if (!inner || inner === el) break;
+                el = inner;
+            }
+            return el;
+        }
+
+        function acDeepHit(x, y) {
+            let doc = document, cx = x, cy = y, depth = 0;
+            while (depth++ < 10) {
+                let el = null;
+                try { el = doc.elementFromPoint(cx, cy); } catch (e) { el = null; }
+                if (!el) break;
+                el = acPierceShadow(el, cx, cy);
+                let tag = el.tagName ? el.tagName.toUpperCase() : "";
+                if (tag === "IFRAME" || tag === "FRAME") {
+                    let sub = acDocOf(el);
+                    if (!sub) return { doc: doc, el: null, x: cx, y: cy, blocked: true };
+                    let box = acFrameBox(el);
+                    cx = (cx - box.left) / box.sx;
+                    cy = (cy - box.top) / box.sy;
+                    doc = sub;
+                    continue;
+                }
+                return { doc: doc, el: el, x: cx, y: cy, blocked: false };
+            }
+            return { doc: doc, el: null, x: cx, y: cy, blocked: false };
+        }
+
+        function acFire(win, el, type, x, y, extra) {
+            extra = extra || {};
+            let pointery = type.indexOf("pointer") === 0;
+            let init = {
+                bubbles: true,
+                cancelable: type !== "pointerenter" && type !== "mouseenter",
+                composed: true,
+                view: win,
+                detail: extra.detail || 0,
+                clientX: x,
+                clientY: y,
+                screenX: Math.round(x + (window.screenX || 0)),
+                screenY: Math.round(y + (window.screenY || 0)),
+                button: extra.button === undefined ? 0 : extra.button,
+                buttons: extra.buttons === undefined ? 0 : extra.buttons,
+                ctrlKey: false, shiftKey: false, altKey: false, metaKey: false,
+                relatedTarget: null
+            };
+            if (pointery) {
+                init.pointerId = 1;
+                init.pointerType = "mouse";
+                init.isPrimary = true;
+                init.width = 1;
+                init.height = 1;
+                init.pressure = extra.pressure === undefined ? 0 : extra.pressure;
+                init.tangentialPressure = 0;
+                init.tiltX = 0;
+                init.tiltY = 0;
+                init.twist = 0;
+            }
+            let Ctor = null;
+            try {
+                Ctor = pointery ? (win.PointerEvent || win.MouseEvent) : win.MouseEvent;
+            } catch (e) {
+                Ctor = null;
+            }
+            if (!Ctor) Ctor = pointery ? PointerEvent : MouseEvent;
+            let ev;
+            try {
+                ev = new Ctor(type, init);
+            } catch (e) {
+                return;
+            }
+            try { el.dispatchEvent(ev); } catch (e) { }
+        }
+
+        function acClickThat(hit) {
+            let el = hit.el;
+            let x = hit.x;
+            let y = hit.y;
+            let win = null;
+            try { win = hit.doc.defaultView; } catch (e) { win = null; }
+            if (!win) win = window;
+
+            let rightclick = autoclickerbtn === "right";
+            let btncode = rightclick ? 2 : 0;
+            let btnsdown = rightclick ? 2 : 1;
+
+            if (acLastHoverTarget !== el) {
+                acFire(win, el, "pointerover", x, y, { button: -1, buttons: 0 });
+                acFire(win, el, "mouseover", x, y, { button: 0, buttons: 0 });
+                acFire(win, el, "pointerenter", x, y, { button: -1, buttons: 0 });
+                acFire(win, el, "mouseenter", x, y, { button: 0, buttons: 0 });
+                acLastHoverTarget = el;
+                let tag = el.tagName ? el.tagName.toUpperCase() : "";
+                if (tag !== "BODY" && tag !== "HTML") {
+                    try { if (el.focus) el.focus({ preventScroll: true }); } catch (e) { }
+                }
+            }
+            acFire(win, el, "pointermove", x, y, { button: -1, buttons: 0 });
+            acFire(win, el, "mousemove", x, y, { button: 0, buttons: 0 });
+
+            acFire(win, el, "pointerdown", x, y, { button: btncode, buttons: btnsdown, pressure: 0.5, detail: 1 });
+            acFire(win, el, "mousedown", x, y, { button: btncode, buttons: btnsdown, detail: 1 });
+            acFire(win, el, "pointerup", x, y, { button: btncode, buttons: 0, pressure: 0, detail: 1 });
+            acFire(win, el, "mouseup", x, y, { button: btncode, buttons: 0, detail: 1 });
+            if (rightclick) {
+                acFire(win, el, "contextmenu", x, y, { button: 2, buttons: 0, detail: 0 });
+            } else {
+                acFire(win, el, "click", x, y, { button: 0, buttons: 0, detail: 1 });
+            }
+        }
+
+        function acNoteScope(scope) {
+            if (acHitScope === scope) return;
+            acHitScope = scope;
+            updateAutoClickerHUD();
+            if (scope === "blocked" && !acWarnedAboutBlocked) {
+                acWarnedAboutBlocked = true;
+                yellerror("this game loads straight off another site, so the browser blocks fake clicks inside its frame. open the same game through the browser tab (that one gets proxied, so it counts as same origin) and the autoclicker works in it.");
+            }
+        }
+
+        function createClickRipple(x, y) {
+            if (!autoclickerripple) return;
+            let now = performance.now();
+            if (now - acLastRippleAt < 45) return;
+            acLastRippleAt = now;
+            let container = document.getElementById("autoclickripplecontainer");
+            if (!container) return;
+            let ripple = document.createElement("div");
+            ripple.className = "autoclick-ripple";
+            ripple.style.left = x + "px";
+            ripple.style.top = y + "px";
+            container.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 350);
+        }
+
+        function acWhereToClick() {
+            if (autoclickertarget === "cursor") {
+                return { x: currentCursorX, y: currentCursorY };
+            }
+            let gf = document.getElementById("gameframe");
+            let gw = document.getElementById("gamewindow");
+            if (gf && gw && !gw.classList.contains("hidden")) {
+                let r = gf.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) {
+                    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+                }
+            }
+            return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        }
+
+        function performAutoClick() {
+            let spot = acWhereToClick();
+            let x = Math.max(0, Math.min(window.innerWidth - 1, spot.x));
+            let y = Math.max(0, Math.min(window.innerHeight - 1, spot.y));
+
+            createClickRipple(x, y);
+
+            let hit = acDeepHit(x, y);
+            if (hit.blocked) {
+                acNoteScope("blocked");
+                return;
+            }
+            if (!hit.el) return;
+            acNoteScope(hit.doc === document ? "page" : "frame");
+            acClickThat(hit);
+        }
+
+        function acHotkeyFromFrame(e) {
+            if (!isautoclickeron || islisteningforautoclickkey) return;
+            if (!e || !e.key || !autoclickerkey) return;
+            if (e.key.toLowerCase() !== autoclickerkey.toLowerCase()) return;
+            let t = e.target;
+            let tag = (t && t.tagName) ? t.tagName.toLowerCase() : "";
+            if (tag === "input" || tag === "textarea" || (t && t.isContentEditable)) return;
+            e.preventDefault();
+            toggleAutoClicker();
+        }
+
+        function acRelayInto(doc) {
+            if (!doc || !doc.documentElement) return;
+            try { if (doc.documentElement.getAttribute("data-xtal-ac") === "1") return; } catch (e) { return; }
+
+            let win = null;
+            try { win = doc.defaultView; } catch (e) { win = null; }
+            if (!win) return;
+
+            let track = (e) => {
+                let pt = acToTopCoords(win, e.clientX, e.clientY);
+                if (pt) {
+                    currentCursorX = pt.x;
+                    currentCursorY = pt.y;
+                }
+            };
+
+            try {
+                doc.addEventListener("mousemove", track, { capture: true, passive: true });
+                doc.addEventListener("pointermove", track, { capture: true, passive: true });
+                doc.addEventListener("mousedown", track, { capture: true, passive: true });
+                doc.addEventListener("keydown", acHotkeyFromFrame, true);
+            } catch (e) {
+                return;
+            }
+            try {
+                let proto = win.Element && win.Element.prototype;
+                if (proto && proto.setPointerCapture && !proto.setPointerCapture.xtalpatched) {
+                    let og = proto.setPointerCapture;
+                    let patched = function (id) {
+                        try { return og.call(this, id); } catch (err) { return undefined; }
+                    };
+                    patched.xtalpatched = true;
+                    proto.setPointerCapture = patched;
+                }
+            } catch (e) { }
+
+            try { doc.documentElement.setAttribute("data-xtal-ac", "1"); } catch (e) { }
+        }
+
+        function acScanFrames(root, depth) {
+            if (!root || depth > 8) return;
+            let frames;
+            try { frames = root.querySelectorAll("iframe, frame"); } catch (e) { return; }
+            for (let i = 0; i < frames.length; i++) {
+                let sub = acDocOf(frames[i]);
+                if (!sub) continue;
+                acRelayInto(sub);
+                acScanFrames(sub, depth + 1);
+            }
+        }
+
+        function acStartFrameWatch() {
+            if (acFrameScanId) return;
+            acScanFrames(document, 0);
+            acFrameScanId = setInterval(() => {
+                if (!isautoclickeron) return;
+                acScanFrames(document, 0);
+            }, 700);
+        }
+
+        acStartFrameWatch();
+
+        // loopy!
+
+        function acTick() {
+            if (!isAutoClickingRunning) return;
+            let interval = 1000 / Math.max(1, Math.min(200, autoclickercps || 20));
+            let now = performance.now();
+            let fired = 0;
+            while (acNextClickAt <= now && fired < 5) {
+                performAutoClick();
+                acNextClickAt += interval;
+                fired++;
+            }
+            if (acNextClickAt < now) acNextClickAt = now + interval;
+            acTimerId = setTimeout(acTick, Math.max(1, acNextClickAt - performance.now()));
+        }
+
+        function startAutoClicker() {
+            if (isAutoClickingRunning) return;
+            isAutoClickingRunning = true;
+            acLastHoverTarget = null;
+            acHitScope = "page";
+            acNextClickAt = performance.now();
+            acScanFrames(document, 0);
+            acTick();
+            updateAutoClickerHUD();
+        }
+
+        function stopAutoClicker() {
+            if (!isAutoClickingRunning) return;
+            isAutoClickingRunning = false;
+            if (acTimerId) {
+                clearTimeout(acTimerId);
+                acTimerId = null;
+            }
+            if (autoClickIntervalId) {
+                clearInterval(autoClickIntervalId);
+                autoClickIntervalId = null;
+            }
+            acLastHoverTarget = null;
+            updateAutoClickerHUD();
+        }
+
+        function toggleAutoClicker() {
+            if (!isautoclickeron) {
+                yellerror("Auto clicker is disabled in settings!");
+                return;
+            }
+            if (isAutoClickingRunning) {
+                stopAutoClicker();
+            } else {
+                acWarnedAboutBlocked = false;
+                startAutoClicker();
+            }
+        }
+
+        function updateAutoClickerHUD() {
+            let hud = document.getElementById("autoclickerhud");
+            let indicator = document.getElementById("autoclickerindicator");
+            let statusText = document.getElementById("autoclickerhudstatus");
+            let keyLabel = document.getElementById("autoclickerhudkey");
+            let cpsLabel = document.getElementById("autoclickerhudcps");
+            let btnLabel = document.getElementById("autoclickerhudbtn");
+            let whereLabel = document.getElementById("autoclickerhudwhere");
+            let toggleBtn = document.getElementById("autoclickertogglebtn");
+
+            if (!hud) return;
+
+            if (isautoclickeron && autoclickerhudvisible) {
+                hud.classList.remove("hidden");
+            } else {
+                hud.classList.add("hidden");
+            }
+
+            if (keyLabel) keyLabel.innerText = autoclickerkey.toLowerCase();
+            if (cpsLabel) cpsLabel.innerText = autoclickercps + " cps";
+            if (btnLabel) btnLabel.innerText = autoclickerbtn === "right" ? "right" : "left";
+            if (whereLabel) {
+                if (acHitScope === "blocked") {
+                    whereLabel.innerText = "frame blocked";
+                    whereLabel.style.color = "#f87171";
+                } else {
+                    whereLabel.innerText = acHitScope === "frame" ? "in game" : "page";
+                    whereLabel.style.color = "";
+                }
+            }
+
+            if (isAutoClickingRunning) {
+                if (indicator) indicator.className = "w-2 h-2 rounded-full bg-texty opacity-100 shadow-[0_0_8px_currentColor]";
+                if (statusText) {
+                    statusText.className = "bg-texty text-bggy px-1.5 py-0.5 rounded text-[10px] font-mono font-bold lowercase";
+                    statusText.innerText = "on";
+                }
+                if (toggleBtn) {
+                    toggleBtn.className = "bg-texty text-bggy border border-texty px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer active:scale-95";
+                    toggleBtn.innerText = "stop";
+                }
+            } else {
+                if (indicator) indicator.className = "w-2 h-2 rounded-full bg-texty opacity-30";
+                if (statusText) {
+                    statusText.className = "bg-bggy border border-bordy px-1.5 py-0.5 rounded text-[10px] opacity-60 font-mono lowercase";
+                    statusText.innerText = "off";
+                }
+                if (toggleBtn) {
+                    toggleBtn.className = "bg-bggy hover:bg-bordy border border-bordy text-texty px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer active:scale-95";
+                    toggleBtn.innerText = "start";
+                }
+            }
+        }
+
+        document.getElementById("autoclickertogglebtn").addEventListener("click", toggleAutoClicker);
+
+        (function initDraggableHUD() {
+            let hud = document.getElementById("autoclickerhud");
+            let isDragging = false;
+            let startX, startY, origLeft, origTop;
+
+            hud.addEventListener("mousedown", (e) => {
+                if (e.target.id === "autoclickertogglebtn") return;
+                isDragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                let rekt = hud.getBoundingClientRect();
+                origLeft = rekt.left;
+                origTop = rekt.top;
+                hud.style.bottom = "auto";
+                hud.style.right = "auto";
+                hud.style.left = origLeft + "px";
+                hud.style.top = origTop + "px";
+                document.body.style.userSelect = "none";
+            });
+
+            document.addEventListener("mousemove", (e) => {
+                if (!isDragging) return;
+                let dx = e.clientX - startX;
+                let dy = e.clientY - startY;
+                hud.style.left = Math.max(10, Math.min(window.innerWidth - 200, origLeft + dx)) + "px";
+                hud.style.top = Math.max(10, Math.min(window.innerHeight - 80, origTop + dy)) + "px";
+            });
+
+            document.addEventListener("mouseup", () => {
+                if (isDragging) {
+                    isDragging = false;
+                    document.body.style.userSelect = "";
+                }
+            });
+        })();
+
+        function openSandboxDB() {
+            return new Promise((resolve, reject) => {
+                let req = indexedDB.open(SANDBOX_DB_NAME, SANDBOX_DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    let db = e.target.result;
+                    if (!db.objectStoreNames.contains(SANDBOX_STORE)) {
+                        let store = db.createObjectStore(SANDBOX_STORE, { keyPath: "id" });
+                        store.createIndex("title", "title", { unique: false });
+                        store.createIndex("dateAdded", "dateAdded", { unique: false });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function getSandboxGames() {
+            try {
+                let db = await openSandboxDB();
+                return new Promise((resolve, reject) => {
+                    let tx = db.transaction(SANDBOX_STORE, "readonly");
+                    let store = tx.objectStore(SANDBOX_STORE);
+                    let req = store.getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (e) {
+                console.error("IndexedDB error:", e);
+                return [];
+            }
+        }
+
+        async function saveSandboxGame(gameObj) {
+            let db = await openSandboxDB();
+            return new Promise((resolve, reject) => {
+                let tx = db.transaction(SANDBOX_STORE, "readwrite");
+                let store = tx.objectStore(SANDBOX_STORE);
+                let req = store.put(gameObj);
+                req.onsuccess = () => resolve(gameObj);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function deleteSandboxGame(id) {
+            let db = await openSandboxDB();
+            return new Promise((resolve, reject) => {
+                let tx = db.transaction(SANDBOX_STORE, "readwrite");
+                let store = tx.objectStore(SANDBOX_STORE);
+                let req = store.delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function clearAllSandboxGames() {
+            let db = await openSandboxDB();
+            return new Promise((resolve, reject) => {
+                let tx = db.transaction(SANDBOX_STORE, "readwrite");
+                let store = tx.objectStore(SANDBOX_STORE);
+                let req = store.clear();
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function generateGameCoverCanvas(title) {
+            let canvas = document.createElement("canvas");
+            canvas.width = 460;
+            canvas.height = 690;
+            let ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = "#111111";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+            ctx.beginPath();
+            ctx.roundRect(40, 40, 100, 26, 6);
+            ctx.fill();
+            ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
+            ctx.font = "12px monospace";
+            ctx.fillText("offline", 65, 57);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 26px sans-serif";
+            ctx.textAlign = "center";
+            let words = title.split(" ");
+            let line = "";
+            let y = canvas.height / 2;
+            for (let w of words) {
+                let test = line + w + " ";
+                if (ctx.measureText(test).width > canvas.width - 80 && line !== "") {
+                    ctx.fillText(line.trim().toLowerCase(), canvas.width / 2, y);
+                    line = w + " ";
+                    y += 34;
+                } else {
+                    line = test;
+                }
+            }
+            ctx.fillText(line.trim().toLowerCase(), canvas.width / 2, y);
+
+            return canvas.toDataURL("image/png");
+        }
+
+        async function processAndInstallSandboxFiles(files, customMeta = null) {
+            if (!files || files.length === 0) return;
+
+            for (let file of files) {
+                let fname = file.name;
+                let isZip = fname.endsWith(".zip");
+                let isHtml = fname.endsWith(".html") || fname.endsWith(".htm");
+
+                if (!isZip && !isHtml) {
+                    yellerror(`Unsupported file: ${fname}. Please upload .html or .zip games.`);
+                    continue;
+                }
+
+                try {
+                    let gameTitle = customMeta && customMeta.title ? customMeta.title : fname.replace(/\.(html|htm|zip)$/i, "").replace(/[-_]/g, " ");
+                    let gameGenres = customMeta && customMeta.genres ? customMeta.genres.split(",").map(g => g.trim()).filter(Boolean) : ["custom", "offline"];
+                    if (!gameGenres.includes("custom")) gameGenres.push("custom");
+                    if (!gameGenres.includes("offline")) gameGenres.push("offline");
+
+                    let gameHtml = "";
+                    let gameCover = customMeta && customMeta.cover ? customMeta.cover : "";
+
+                    if (isHtml) {
+                        gameHtml = await file.text();
+                        let titleMatch = gameHtml.match(/<title[^>]*>([^<]+)<\/title>/i);
+                        if (titleMatch && titleMatch[1] && (!customMeta || !customMeta.title)) {
+                            gameTitle = titleMatch[1].trim();
+                        }
+                    } else if (isZip) {
+                        if (typeof JSZip === "undefined") {
+                            yellerror("JSZip library is still loading. Please try again in a moment.");
+                            return;
+                        }
+                        let zipData = await file.arrayBuffer();
+                        let zip = await JSZip.loadAsync(zipData);
+
+                        let htmlFile = zip.file("index.html") || zip.file(/^.*index\.html$/i)[0];
+                        if (!htmlFile) {
+                            let allHtmls = zip.file(/\.html?$/i);
+                            if (allHtmls.length > 0) htmlFile = allHtmls[0];
+                        }
+
+                        if (!htmlFile) {
+                            yellerror(`No HTML entrypoint found in ${fname}!`);
+                            continue;
+                        }
+
+                        let fileBlobs = {};
+                        let fileList = Object.keys(zip.files);
+                        for (let path of fileList) {
+                            let entry = zip.files[path];
+                            if (!entry.dir) {
+                                let blob = await entry.async("blob");
+                                fileBlobs[path] = URL.createObjectURL(blob);
+                                let basename = path.split("/").pop();
+                                fileBlobs[basename] = fileBlobs[path];
+                            }
+                        }
+
+                        let rawHtml = await htmlFile.async("text");
+                        for (let path in fileBlobs) {
+                            let escaped = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                            rawHtml = rawHtml.replace(new RegExp(`(["'\(])${escaped}(["'\)])`, "g"), `$1${fileBlobs[path]}$2`);
+                        }
+                        gameHtml = rawHtml;
+                    }
+
+                    if (!gameCover) {
+                        gameCover = generateGameCoverCanvas(gameTitle);
+                    }
+
+                    let gameId = "sandbox_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7);
+                    let gameObj = {
+                        id: gameId,
+                        title: gameTitle,
+                        imageCover: gameCover,
+                        genres: gameGenres,
+                        type: isZip ? "zip" : "html",
+                        htmlContent: gameHtml,
+                        size: file.size,
+                        dateAdded: Date.now(),
+                        isCustom: true
+                    };
+
+                    await saveSandboxGame(gameObj);
+                    yellerror(`Installed "${gameTitle}" to offline sandbox`);
+                    await loadCustomGamesIntoCatalog();
+                    updateSandboxUI();
+                    renderSandboxModalGames();
+                } catch (err) {
+                    console.error(err);
+                    yellerror(`Failed to install ${fname}: ${err.message}`);
+                }
+            }
+        }
+
+        async function loadCustomGamesIntoCatalog() {
+            let customGames = await getSandboxGames();
+            let mapped = customGames.map(cg => {
+                return {
+                    id: cg.id,
+                    title: cg.title,
+                    imageCover: cg.imageCover,
+                    url: "sandbox:" + cg.id,
+                    genres: cg.genres || ["custom", "offline"],
+                    nsfw: "nah",
+                    isCustom: true,
+                    htmlContent: cg.htmlContent,
+                    size: cg.size,
+                    dateAdded: cg.dateAdded
+                };
+            });
+
+            mygamez = mygamez.filter(g => !g.isCustom);
+            mygamez = [...mapped, ...mygamez];
+
+            makemefilters();
+            plasterthegames();
+            if (whichtabrn === "home") redohomepage();
+        }
+
+        async function updateSandboxUI() {
+            let games = await getSandboxGames();
+            let totalBytes = games.reduce((acc, g) => acc + (g.size || 0), 0);
+            let mb = (totalBytes / (1024 * 1024)).toFixed(1);
+
+            let badge = document.getElementById("sandboxgamecountbadge");
+            if (badge) badge.innerText = games.length;
+
+            let readout = document.getElementById("sandboxstoragereadout");
+            if (readout) readout.innerText = `${games.length} custom games installed • ${mb} MB in IndexedDB`;
+
+            let modalGauge = document.getElementById("modalstoragegauge");
+            if (modalGauge) modalGauge.innerText = `IndexedDB Storage: ${mb} MB used (${games.length} games)`;
+
+            let modalCount = document.getElementById("modalinstalledcount");
+            if (modalCount) modalCount.innerText = `${games.length} games`;
+        }
+
+        async function renderSandboxModalGames() {
+            let list = document.getElementById("modalinstalledgameslist");
+            if (!list) return;
+            list.innerHTML = "";
+
+            let games = await getSandboxGames();
+            if (games.length === 0) {
+                list.innerHTML = `<div class="text-center text-xs opacity-40 py-5 border border-dashed border-bordy rounded-xl lowercase">no custom games installed yet</div>`;
+                return;
+            }
+
+            for (let g of games) {
+                let row = document.createElement("div");
+                row.className = "flex items-center justify-between bg-bggy/60 border border-bordy p-2.5 rounded-xl transition-colors";
+
+                let left = document.createElement("div");
+                left.className = "flex items-center gap-3 overflow-hidden";
+
+                let img = document.createElement("img");
+                img.className = "w-9 h-9 rounded-lg object-cover bg-black shrink-0 border border-bordy";
+                img.src = g.imageCover || "";
+                left.appendChild(img);
+
+                let meta = document.createElement("div");
+                meta.className = "flex flex-col truncate";
+                let t = document.createElement("span");
+                t.className = "text-xs font-medium truncate lowercase text-texty";
+                t.innerText = g.title;
+                let sub = document.createElement("span");
+                sub.className = "text-[10px] opacity-40 font-mono lowercase";
+                let sizeKb = Math.round((g.size || 0) / 1024);
+                sub.innerText = `${g.type} • ${sizeKb} kb`;
+                meta.appendChild(t);
+                meta.appendChild(sub);
+                left.appendChild(meta);
+
+                let right = document.createElement("div");
+                right.className = "flex items-center gap-1.5 shrink-0";
+
+                let playBtn = document.createElement("button");
+                playBtn.className = "bg-bggy hover:bg-bordy border border-bordy text-texty text-xs px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer lowercase";
+                playBtn.innerText = "play";
+                playBtn.onclick = () => {
+                    document.getElementById("sandboxmodal").classList.add("hidden");
+                    let found = mygamez.find(x => x.id === g.id);
+                    if (found) playthegame(found);
+                };
+
+                let exportBtn = document.createElement("button");
+                exportBtn.className = "bg-bggy hover:bg-bordy text-texty border border-bordy px-2 py-1 rounded-lg text-xs transition-colors cursor-pointer";
+                exportBtn.title = "export";
+                exportBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`;
+                exportBtn.onclick = () => {
+                    let blob = new Blob([g.htmlContent], { type: "text/html" });
+                    let a = document.createElement("a");
+                    a.href = URL.createObjectURL(blob);
+                    a.download = (g.title || "game").replace(/[^a-z0-9]/gi, '_').toLowerCase() + ".html";
+                    a.click();
+                };
+
+                let delBtn = document.createElement("button");
+                delBtn.className = "bg-bggy hover:bg-bordy text-texty opacity-60 hover:opacity-100 border border-bordy px-2 py-1 rounded-lg text-xs transition-colors cursor-pointer";
+                delBtn.title = "delete";
+                delBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+                delBtn.onclick = async () => {
+                    if (confirm(`Delete "${g.title}" from offline sandbox?`)) {
+                        await deleteSandboxGame(g.id);
+                        await loadCustomGamesIntoCatalog();
+                        updateSandboxUI();
+                        renderSandboxModalGames();
+                    }
+                };
+
+                right.appendChild(playBtn);
+                right.appendChild(exportBtn);
+                right.appendChild(delBtn);
+
+                row.appendChild(left);
+                row.appendChild(right);
+                list.appendChild(row);
+            }
+        }
+
+        let opensandbox = () => {
+            document.getElementById("sandboxmodal").classList.remove("hidden");
+            renderSandboxModalGames();
+            updateSandboxUI();
+        };
+
+        document.getElementById("opensandboxbtn").addEventListener("click", opensandbox);
+        document.getElementById("opensandboxsettingsbtn").addEventListener("click", opensandbox);
+        document.getElementById("closesandboxmodalbtn").addEventListener("click", () => {
+            document.getElementById("sandboxmodal").classList.add("hidden");
+        });
+
+        let modalupzone = document.getElementById("modaluploadzone");
+        let modalfileinput = document.getElementById("modalfileinput");
+        modalupzone.addEventListener("click", () => modalfileinput.click());
+
+        modalfileinput.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                stagedSandboxFile = e.target.files[0];
+                document.getElementById("modalcustommetabox").classList.remove("hidden");
+                document.getElementById("selectedfilelabel").innerText = stagedSandboxFile.name;
+                document.getElementById("modalcustomtitle").value = stagedSandboxFile.name.replace(/\.(html|htm|zip)$/i, "").replace(/[-_]/g, " ");
+            }
+        });
+
+        document.getElementById("modalinstallgamebtn").addEventListener("click", async () => {
+            if (!stagedSandboxFile) return;
+            let customTitle = document.getElementById("modalcustomtitle").value;
+            let customGenres = document.getElementById("modalcustomgenres").value;
+            let customCover = document.getElementById("modalcustomcover").value;
+
+            await processAndInstallSandboxFiles([stagedSandboxFile], {
+                title: customTitle,
+                genres: customGenres,
+                cover: customCover
+            });
+
+            stagedSandboxFile = null;
+            document.getElementById("modalcustommetabox").classList.add("hidden");
+            modalfileinput.value = "";
+        });
+
+        document.getElementById("modalexportallbtn").addEventListener("click", async () => {
+            let games = await getSandboxGames();
+            if (games.length === 0) {
+                yellerror("No games to export!");
+                return;
+            }
+            let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(games, null, 2));
+            let a = document.createElement("a");
+            a.href = dataStr;
+            a.download = `xtal_sandbox_backup_${Date.now()}.json`;
+            a.click();
+        });
+
+        document.getElementById("exportsandboxbackupbtn").addEventListener("click", async () => {
+            document.getElementById("modalexportallbtn").click();
+        });
+
+        document.getElementById("modalclearallbtn").addEventListener("click", async () => {
+            if (confirm("Are you sure you want to delete ALL custom games in the offline sandbox? This cannot be undone.")) {
+                await clearAllSandboxGames();
+                await loadCustomGamesIntoCatalog();
+                updateSandboxUI();
+                renderSandboxModalGames();
+            }
+        });
+
+        document.getElementById("clearsandboxbtn").addEventListener("click", async () => {
+            document.getElementById("modalclearallbtn").click();
+        });
+
+        let dragCounter = 0;
+        window.addEventListener("dragenter", (e) => {
+            e.preventDefault();
+            dragCounter++;
+            let dz = document.getElementById("sandboxdropzone");
+            if (dz) dz.classList.remove("hidden");
+        });
+
+        window.addEventListener("dragleave", (e) => {
+            e.preventDefault();
+            dragCounter--;
+            if (dragCounter <= 0) {
+                dragCounter = 0;
+                let dz = document.getElementById("sandboxdropzone");
+                if (dz) dz.classList.add("hidden");
+            }
+        });
+
+        window.addEventListener("dragover", (e) => {
+            e.preventDefault();
+        });
+
+        window.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dragCounter = 0;
+            let dz = document.getElementById("sandboxdropzone");
+            if (dz) dz.classList.add("hidden");
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                processAndInstallSandboxFiles(e.dataTransfer.files);
+            }
         });
 
         document.addEventListener("keydown", (e) => {
@@ -804,8 +2612,36 @@
                 return;
             }
 
-            if (ispanicon && e.key === thepanickey) {
-                window.location.replace(thepanicurl);
+            if (islisteningforautoclickkey) {
+                e.preventDefault();
+                autoclickerkey = e.key.toLowerCase();
+                localStorage.setItem("xtal_ac_key", autoclickerkey);
+                if (setackeybtn) {
+                    setackeybtn.innerText = autoclickerkey.toUpperCase();
+                    setackeybtn.classList.remove("animate-pulse");
+                }
+                islisteningforautoclickkey = false;
+                updateAutoClickerHUD();
+                return;
+            }
+
+            if (isPanicActive) {
+                if (e.key === thepanickey || e.key === "Escape") {
+                    exitPanic();
+                    return;
+                }
+            } else if (ispanicon && e.key === thepanickey) {
+                triggerPanic();
+                return;
+            }
+
+            if (isautoclickeron && e.key.toLowerCase() === autoclickerkey.toLowerCase()) {
+                let tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+                if (tag !== "input" && tag !== "textarea" && !e.target.isContentEditable) {
+                    e.preventDefault();
+                    toggleAutoClicker();
+                    return;
+                }
             }
         });
 
@@ -863,9 +2699,9 @@
         document.getElementById("appsbtn").addEventListener("click", () => showmethetab("apps"));
         document.getElementById("settingsbtn").addEventListener("click", () => showmethetab("settings"));
         document.getElementById("dabrwsrbtn").addEventListener("click", () => showmethetab("browser"));
-        
+
         document.getElementById("datvbtn").addEventListener("click", () => {
-            if(!didseetvwarn) {
+            if (!didseetvwarn) {
                 document.getElementById("tvwarningbox").classList.remove("hidden");
             } else {
                 showmethetab("tv");
@@ -885,7 +2721,7 @@
 
         document.getElementById("cloakthesitebtn").addEventListener("click", () => {
             let win = window.open('about:blank', '_blank');
-            if(win) {
+            if (win) {
                 let doc = win.document;
                 let ifr = doc.createElement("iframe");
                 ifr.src = window.location.href;
@@ -918,9 +2754,9 @@
         document.getElementById("clickysearchicon").addEventListener("click", () => {
             let searchwrap = document.getElementById("searchwrapper");
             let searchybox = document.getElementById("typebox");
-            
+
             showmethetab("games");
-            
+
             if (searchwrap.classList.contains("w-0")) {
                 searchwrap.classList.remove("w-0", "opacity-0", "border-transparent", "ml-0");
                 searchwrap.classList.add("w-32", "md:w-56", "opacity-100", "border-bordy", "ml-2");
@@ -939,24 +2775,24 @@
                 let r = await fetch(`https://api.themoviedb.org/3/trending/all/day?api_key=${tmdbkey}`);
                 let d = await r.json();
                 plasterthemovies(d.results);
-            } catch(e) {
+            } catch (e) {
                 yellerror("tmdb broke cant fetch trending");
             }
         }
 
         async function searchdemmovs(q) {
-            if(!q.trim()) return getdemtrendingmovs();
+            if (!q.trim()) return getdemtrendingmovs();
             try {
                 let r = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${tmdbkey}&query=${encodeURIComponent(q)}`);
                 let d = await r.json();
                 plasterthemovies(d.results);
-            } catch(e) {
+            } catch (e) {
                 yellerror("tmdb broke cant search");
             }
         }
 
         document.getElementById("tvsearchinput").addEventListener("keyup", (e) => {
-            if(e.key === "Enter") searchdemmovs(e.target.value);
+            if (e.key === "Enter") searchdemmovs(e.target.value);
         });
 
         function plasterthemovies(results) {
@@ -965,18 +2801,18 @@
 
             let goodstuff = results.filter(x => x.media_type === "movie" || x.media_type === "tv");
 
-            for(let m of goodstuff) {
+            for (let m of goodstuff) {
                 let wrap = document.createElement("div");
                 wrap.className = "relative w-[120px] md:w-[180px] lg:w-[200px] aspect-[2/3] shrink-0 cursor-pointer group transition-all duration-300 hover:scale-105 hover:z-50 hover:shadow-[0_0_20px_rgba(0,0,0,0.8)] rounded-md";
 
                 let theimg = document.createElement("img");
                 theimg.className = "w-full h-full object-cover rounded-md border border-white/10 group-hover:border-white/30 transition-colors";
-                if(m.poster_path) {
+                if (m.poster_path) {
                     theimg.src = "https://image.tmdb.org/t/p/w500" + m.poster_path;
                 } else {
                     theimg.src = "http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png";
                 }
-                
+
                 wrap.appendChild(theimg);
 
                 wrap.onclick = () => {
@@ -986,14 +2822,14 @@
                     document.getElementById("tvpickertitle").innerText = pickdtvname;
                     document.getElementById("tvpickerdesc").innerText = m.overview || "";
                     document.getElementById("tvpickerbackdrop").src = m.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + m.backdrop_path : theimg.src;
-                    
-                    if(m.media_type === "movie") {
+
+                    if (m.media_type === "movie") {
                         document.getElementById("tvseasonstuff").classList.add("hidden");
                     } else {
                         document.getElementById("tvseasonstuff").classList.remove("hidden");
                         loaddemseasons(m.id);
                     }
-                    
+
                     document.getElementById("tvpickerbox").classList.remove("hidden");
                 };
 
@@ -1008,8 +2844,8 @@
                 let r = await fetch(`https://api.themoviedb.org/3/tv/${showid}/season/${seasonnum}?api_key=${tmdbkey}`);
                 let d = await r.json();
                 e_sel.innerHTML = "";
-                if(d.episodes && d.episodes.length > 0) {
-                    for(let ep of d.episodes) {
+                if (d.episodes && d.episodes.length > 0) {
+                    for (let ep of d.episodes) {
                         let opt = document.createElement("option");
                         opt.value = ep.episode_number;
                         opt.className = "bg-[#333] text-white";
@@ -1019,7 +2855,7 @@
                 } else {
                     e_sel.innerHTML = "<option value='1' class='bg-[#333] text-white'>Episode 1</option>";
                 }
-            } catch(e) {
+            } catch (e) {
                 e_sel.innerHTML = "<option value='1' class='bg-[#333] text-white'>Episode 1</option>";
             }
         };
@@ -1035,8 +2871,8 @@
                 let d = await r.json();
                 s_sel.innerHTML = "";
                 let hasseasons = false;
-                for(let s of d.seasons) {
-                    if(s.season_number === 0) continue;
+                for (let s of d.seasons) {
+                    if (s.season_number === 0) continue;
                     let opt = document.createElement("option");
                     opt.value = s.season_number;
                     opt.className = "bg-[#333] text-white";
@@ -1044,11 +2880,11 @@
                     s_sel.appendChild(opt);
                     hasseasons = true;
                 }
-                if(!hasseasons) {
+                if (!hasseasons) {
                     s_sel.innerHTML = "<option value='1' class='bg-[#333] text-white'>Season 1</option>";
                 }
                 loaddemepisodes(showid, s_sel.value);
-            } catch(e) {
+            } catch (e) {
                 s_sel.innerHTML = "<option value='1' class='bg-[#333] text-white'>Season 1</option>";
                 e_sel.innerHTML = "<option value='1' class='bg-[#333] text-white'>Episode 1</option>";
             }
@@ -1080,10 +2916,10 @@
 
         function yeetintovidlink(type, id, s, e, title, mode) {
             let daurl = type === "movie" ? `https://vidlink.pro/movie/${id}` : `https://vidlink.pro/tv/${id}/${s}/${e}`;
-            
+
             if (mode === "blank") {
                 let win = window.open('about:blank', '_blank');
-                if(win) {
+                if (win) {
                     let doc = win.document;
                     doc.open();
                     doc.write(`
@@ -1104,7 +2940,7 @@
                 }
             } else if (mode === "newtab") {
                 let win = window.open(daurl, '_blank');
-                if(!win) {
+                if (!win) {
                     yellerror("Pop-up blocked! Allow pop-ups to watch stuff.");
                 }
             }
@@ -1122,7 +2958,7 @@
 
             try {
                 history.pushState({}, '', '?game=' + encodeURIComponent(g.title));
-            } catch(e) {}
+            } catch (e) { }
 
             document.title = g.title;
             setfavicon("https://s2.googleusercontent.com/s2/favicons?domain_url=" + encodeURIComponent(g.url));
@@ -1130,14 +2966,14 @@
             let gw = document.getElementById("gamewindow");
             let container = document.getElementById("iframecontainer");
             container.innerHTML = "";
-            
+
             let newgf = document.createElement("iframe");
             newgf.id = "gameframe";
             newgf.className = "w-full h-full border-0 bg-black absolute inset-0";
             newgf.setAttribute("allowfullscreen", "true");
             newgf.setAttribute("allow", "autoplay; fullscreen; gamepad; focus-without-user-activation; keyboard-map *; pointer-lock");
             newgf.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-modals");
-            
+
             container.appendChild(newgf);
 
             document.getElementById("whatgameisit").innerText = g.title;
@@ -1150,12 +2986,17 @@
             let injecthtml = g.url.includes("cdn.jsdelivr.net") || g.url.includes("raw.githubusercontent.com") || g.url.includes("raw.githack.com");
 
             gw.classList.remove("hidden");
-            
+
             setTimeout(async () => {
                 gw.classList.replace("opacity-0", "opacity-100");
                 newgf.focus();
 
-                if (israwhtml) {
+                if (g.isCustom) {
+                    let cdoc = newgf.contentWindow.document;
+                    cdoc.open();
+                    cdoc.write(g.htmlContent || "<h2 style='color:white;font-family:sans-serif;padding:20px;'>Custom game loaded</h2>");
+                    cdoc.close();
+                } else if (israwhtml) {
                     let cdoc = newgf.contentWindow.document;
                     cdoc.open();
                     cdoc.write(g.url);
@@ -1164,21 +3005,21 @@
                     try {
                         let xhr = new XMLHttpRequest();
                         xhr.open("GET", "https://api.allorigins.win/get?url=" + encodeURIComponent(g.url), true);
-                        xhr.onreadystatechange = function() {
+                        xhr.onreadystatechange = function () {
                             if (xhr.readyState === 4) {
                                 try {
                                     let dat = JSON.parse(xhr.responseText);
-                                    if(dat && dat.contents) {
+                                    if (dat && dat.contents) {
                                         let cdoc = newgf.contentWindow.document;
                                         cdoc.open(); cdoc.write(dat.contents); cdoc.close();
                                     } else {
                                         newgf.removeAttribute("sandbox"); newgf.src = g.url;
                                     }
-                                } catch(e) { newgf.removeAttribute("sandbox"); newgf.src = g.url; }
+                                } catch (e) { newgf.removeAttribute("sandbox"); newgf.src = g.url; }
                             }
                         };
                         xhr.send();
-                    } catch(err) {
+                    } catch (err) {
                         newgf.removeAttribute("sandbox");
                         newgf.src = g.url;
                     }
@@ -1187,24 +3028,24 @@
                         let xhr = new XMLHttpRequest();
                         let sep = g.url.includes("?") ? "&" : "?";
                         xhr.open("GET", g.url + sep + "t=" + Date.now(), true);
-                        xhr.onreadystatechange = function() {
+                        xhr.onreadystatechange = function () {
                             if (xhr.readyState === 4) {
                                 if (xhr.status === 200 || xhr.status === 0) {
                                     let htmltext = xhr.responseText;
-                                    
+
                                     htmltext = htmltext.replace(/https:\/\/cdn\.r9x\.in\/ailogic_gn-math\.dev_obf\.js/gi, "http://cdn.jsdelivr.net/gh/dahahe1/test/ailogic_gn-math.dev_obf.js");
                                     htmltext = htmltext.replace(/cdn\.r9x\.in\/ailogic_gn-math\.dev_obf\.js/gi, "cdn.jsdelivr.net/gh/dahahe1/test/ailogic_gn-math.dev_obf.js");
-                                    
+
                                     try {
                                         let parser = new DOMParser();
                                         let docx = parser.parseFromString(htmltext, "text/html");
                                         let titleEl = docx.querySelector("title");
-                                        if(titleEl && titleEl.innerText) document.title = titleEl.innerText;
+                                        if (titleEl && titleEl.innerText) document.title = titleEl.innerText;
                                         let iconEl = docx.querySelector("link[rel~='icon']") || docx.querySelector("link[rel='shortcut icon']");
-                                        if(iconEl && iconEl.getAttribute("href")) {
+                                        if (iconEl && iconEl.getAttribute("href")) {
                                             setfavicon(new URL(iconEl.getAttribute("href"), new URL(g.url).href).href);
                                         }
-                                    } catch(e){}
+                                    } catch (e) { }
 
                                     if (!htmltext.includes("<base ")) {
                                         let thebaseurl = g.url;
@@ -1231,7 +3072,7 @@
                             }
                         };
                         xhr.send();
-                    } catch(e) {
+                    } catch (e) {
                         newgf.removeAttribute("sandbox");
                         newgf.src = g.url;
                     }
@@ -1252,7 +3093,7 @@
         };
 
         let savethatplaytime = () => {
-            if(activegamerightnow && gamestartedat > 0) {
+            if (activegamerightnow && gamestartedat > 0) {
                 let msplayed = Date.now() - gamestartedat;
                 theplaytimes[activegamerightnow.title] = (theplaytimes[activegamerightnow.title] || 0) + msplayed;
                 localStorage.setItem("xtal_playtimes", JSON.stringify(theplaytimes));
@@ -1262,11 +3103,11 @@
         };
 
         document.getElementById("popoutthegamebtn").onclick = () => {
-            if(!activegamerightnow) return;
+            if (!activegamerightnow) return;
             let theurl = document.getElementById("gameframe").src;
             let thesrcdoc = document.getElementById("gameframe").srcdoc;
             let blankwin = window.open('about:blank', '_blank');
-            if(blankwin) {
+            if (blankwin) {
                 let doc = blankwin.document;
                 doc.open();
                 doc.write(`
@@ -1277,7 +3118,7 @@
                         <style>body, html { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; background: #000; }</style>
                     </head>
                     <body>
-                        <iframe style="width: 100%; height: 100%; border: none;" allowfullscreen="true" 
+                        <iframe style="width: 100%; height: 100%; border: none;" allowfullscreen="true"
                                 ${thesrcdoc ? `srcdoc="${thesrcdoc.replace(/"/g, '&quot;')}"` : `src="${theurl}"`}>
                         </iframe>
                     </body>
@@ -1294,7 +3135,7 @@
             savethatplaytime();
             try {
                 history.pushState({}, '', window.location.pathname);
-            } catch (e) {}
+            } catch (e) { }
 
             document.title = ogtitle;
             if (ogfavicon) {
@@ -1310,16 +3151,16 @@
             setTimeout(() => {
                 gw.classList.add("hidden");
                 gf.remove();
-                if(whichtabrn === "home") redohomepage();
+                if (whichtabrn === "home") redohomepage();
             }, 300);
         };
 
         let makethathing = (g, forlist) => {
             let wrap = document.createElement("div");
-            
+
             if (forlist) {
                 wrap.className = "flex w-full h-20 md:h-24 bg-panny border border-bordy rounded-xl p-2 gap-3 md:gap-4 items-center cursor-pointer hover:bg-bordy transition-colors shrink-0 group";
-                
+
                 let isvid = g.imageCover && (g.imageCover.endsWith(".webm") || g.imageCover.endsWith(".mp4"));
                 let theimg = document.createElement(isvid ? "video" : "img");
                 theimg.className = "h-full w-24 md:w-32 rounded-lg bg-black shrink-0 " + (g.isApp ? "object-contain p-2" : "object-cover");
@@ -1329,29 +3170,35 @@
                     theimg.autoplay = true; theimg.loop = true; theimg.muted = true; theimg.playsInline = true;
                     theimg.setAttribute('loop', ''); theimg.setAttribute('autoplay', ''); theimg.setAttribute('muted', ''); theimg.setAttribute('playsinline', '');
                 } else {
-                    theimg.src = g.imageCover || "";
+                    theimg.src = g.imageCover || generateGameCoverCanvas(g.title);
                 }
-                
+
                 let infobox = document.createElement("div");
                 infobox.className = "flex flex-col gap-1 overflow-hidden";
-                
+
                 let t = document.createElement("div");
-                t.className = "text-texty font-bold text-base md:text-lg truncate";
+                t.className = "text-texty font-bold text-base md:text-lg truncate flex items-center gap-2";
                 t.innerText = g.title;
-                
+                if (g.isCustom) {
+                    let ctag = document.createElement("span");
+                    ctag.className = "bg-bggy border border-bordy text-texty text-[10px] px-1.5 py-0.5 rounded opacity-70 font-mono lowercase";
+                    ctag.innerText = "offline";
+                    t.appendChild(ctag);
+                }
+
                 let gn = document.createElement("div");
                 gn.className = "text-texty opacity-50 text-xs md:text-sm truncate";
                 gn.innerText = g.genres.join(", ");
-                
+
                 infobox.appendChild(t);
                 infobox.appendChild(gn);
-                
+
                 let timeandstuff = document.createElement("div");
                 timeandstuff.className = "mt-auto text-xs text-texty opacity-40";
                 let pt = Math.floor((theplaytimes[g.title] || 0) / 60000);
                 if (pt > 0) timeandstuff.innerText = pt + "m played";
                 infobox.appendChild(timeandstuff);
-                
+
                 wrap.appendChild(theimg);
                 wrap.appendChild(infobox);
 
@@ -1361,7 +3208,7 @@
                 starwrap.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="${isitfav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" class="${isitfav ? 'text-yellow-400' : 'text-texty opacity-30 hover:opacity-100'} transition-all"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
                 starwrap.onclick = (e) => {
                     e.stopPropagation();
-                    if(isitfav) myfavs = myfavs.filter(x => x !== g.title);
+                    if (isitfav) myfavs = myfavs.filter(x => x !== g.title);
                     else myfavs.push(g.title);
                     localStorage.setItem("xtal_favs", JSON.stringify(myfavs));
                     plasterthegames();
@@ -1370,7 +3217,7 @@
                 wrap.appendChild(starwrap);
             } else {
                 wrap.className = "relative w-[150px] md:w-[230px] h-[225px] md:h-[345px] shrink-0 cursor-pointer group hover:z-50";
-                
+
                 let flippycard = document.createElement("div");
                 flippycard.className = "w-full h-full bg-panny overflow-hidden relative shadow-lg shadow-black group-hover:shadow-[0_15px_30px_rgba(0,0,0,0.8)]";
 
@@ -1386,6 +3233,16 @@
                 } else if (g.imageCover) {
                     theimg.src = g.imageCover;
                     flippycard.appendChild(theimg);
+                } else {
+                    theimg.src = generateGameCoverCanvas(g.title);
+                    flippycard.appendChild(theimg);
+                }
+
+                if (g.isCustom) {
+                    let customBadge = document.createElement("div");
+                    customBadge.className = "absolute top-2 left-2 z-40 bg-black/60 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded-full border border-white/10 font-mono lowercase";
+                    customBadge.innerText = "offline";
+                    flippycard.appendChild(customBadge);
                 }
 
                 let hologramfade = document.createElement("div");
@@ -1403,11 +3260,11 @@
                 let isitfavcard = myfavs.includes(g.title);
                 let starwrapcard = document.createElement("div");
                 starwrapcard.className = "absolute top-2 right-2 z-40 p-1 cursor-pointer bg-black/40 backdrop-blur-sm rounded-full border border-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300";
-                if(isitfavcard) starwrapcard.className = "absolute top-2 right-2 z-40 p-1 cursor-pointer bg-black/40 backdrop-blur-sm rounded-full border border-white/10";
+                if (isitfavcard) starwrapcard.className = "absolute top-2 right-2 z-40 p-1 cursor-pointer bg-black/40 backdrop-blur-sm rounded-full border border-white/10";
                 starwrapcard.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="${isitfavcard ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" class="${isitfavcard ? 'text-white' : 'text-white'}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
                 starwrapcard.onclick = (e) => {
                     e.stopPropagation();
-                    if(isitfavcard) myfavs = myfavs.filter(x => x !== g.title);
+                    if (isitfavcard) myfavs = myfavs.filter(x => x !== g.title);
                     else myfavs.push(g.title);
                     localStorage.setItem("xtal_favs", JSON.stringify(myfavs));
                     plasterthegames();
@@ -1420,13 +3277,13 @@
                 if (g.titleLink) {
                     let topimg = document.createElement("img");
                     topimg.src = g.titleLink;
-                    
+
                     if (g.titlePos === "Bottom Right") {
                         topimg.className = "absolute bottom-1 md:bottom-2 right-1 md:right-2 w-10 h-10 md:w-16 md:h-16 z-30 object-contain drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)] pointer-events-none transition-all duration-300 group-hover:-translate-y-4 group-hover:scale-110 group-hover:drop-shadow-[0_10px_10px_rgba(0,0,0,1)]";
                     } else {
                         topimg.className = "absolute -bottom-1 md:-bottom-2 left-1/2 transform -translate-x-1/2 w-[85%] max-h-16 md:max-h-24 z-30 object-contain drop-shadow-[0_10px_10px_rgba(0,0,0,0.9)] pointer-events-none transition-all duration-300 group-hover:-translate-y-4 md:group-hover:-translate-y-8 group-hover:scale-[1.08] group-hover:drop-shadow-[0_15px_15px_rgba(0,0,0,1)]";
                     }
-                    
+
                     flippycard.appendChild(topimg);
                 }
 
@@ -1480,7 +3337,7 @@
         function plastertheapps() {
             let appbox = document.getElementById("appsbigassbox");
             appbox.innerHTML = "";
-            for(let a of demgoodapps) {
+            for (let a of demgoodapps) {
                 appbox.appendChild(makethathing(a, false));
             }
         }
@@ -1492,10 +3349,10 @@
             let cnts = JSON.parse(localStorage.getItem("xtal_counts") || "{}");
 
             let makeachunk = (titl, gamelist) => {
-                if(gamelist.length === 0) return;
+                if (gamelist.length === 0) return;
                 let chunk = document.createElement("div");
                 chunk.className = "flex flex-col gap-4 w-full";
-                
+
                 let t = document.createElement("div");
                 t.className = "text-texty text-xl md:text-2xl font-bold tracking-wide";
                 t.innerText = titl;
@@ -1503,11 +3360,11 @@
 
                 let scroller = document.createElement("div");
                 scroller.className = "flex gap-4 md:gap-6 overflow-x-auto hidemyscroll pb-4 pt-2 px-2";
-                
-                for(let g of gamelist) {
+
+                for (let g of gamelist) {
                     scroller.appendChild(makethathing(g, false));
                 }
-                
+
                 chunk.appendChild(scroller);
                 hs.appendChild(chunk);
             };
@@ -1515,20 +3372,20 @@
             let cleanmz = mygamez.filter(g => nasty_on ? true : g.nsfw !== "yes");
 
             let demfavs = cleanmz.filter(x => myfavs.includes(x.title));
-            let recentgames = cleanmz.filter(x => hist.includes(x.title)).sort((a,b) => hist.indexOf(a.title) - hist.indexOf(b.title)).slice(0, 10);
-            let popgames = [...cleanmz].sort((a,b) => (cnts[b.title]||0) - (cnts[a.title]||0)).filter(x => (cnts[x.title]||0) > 0).slice(0, 10);
-            
+            let recentgames = cleanmz.filter(x => hist.includes(x.title)).sort((a, b) => hist.indexOf(a.title) - hist.indexOf(b.title)).slice(0, 10);
+            let popgames = [...cleanmz].sort((a, b) => (cnts[b.title] || 0) - (cnts[a.title] || 0)).filter(x => (cnts[x.title] || 0) > 0).slice(0, 10);
+
             let allgenres = [];
-            for(let title of hist) {
+            for (let title of hist) {
                 let g = cleanmz.find(x => x.title === title);
-                if(g) allgenres.push(...g.genres);
+                if (g) allgenres.push(...g.genres);
             }
             let genrecnts = {};
-            for(let gn of allgenres) genrecnts[gn] = (genrecnts[gn]||0) + 1;
-            let topgenre = Object.keys(genrecnts).sort((a,b) => genrecnts[b] - genrecnts[a])[0];
-            
+            for (let gn of allgenres) genrecnts[gn] = (genrecnts[gn] || 0) + 1;
+            let topgenre = Object.keys(genrecnts).sort((a, b) => genrecnts[b] - genrecnts[a])[0];
+
             let recgames = [];
-            if(topgenre) {
+            if (topgenre) {
                 recgames = cleanmz.filter(x => x.genres.includes(topgenre) && !hist.includes(x.title)).slice(0, 10);
             }
 
@@ -1541,20 +3398,20 @@
         function makemefilters() {
             let fbox = document.getElementById("clickybox");
             let genz = [];
-            
+
             mygamez.forEach(g => {
                 g.genres.forEach(gn => {
                     if (!genz.includes(gn)) genz.push(gn);
                 });
             });
-            
+
             genz.sort();
 
             for (let gen of genz) {
                 let btn = document.createElement("div");
                 btn.innerText = gen;
                 btn.className = "cursor-pointer text-texty opacity-70 hover:opacity-100 py-1.5 px-3 rounded-xl bg-panny text-sm border border-bordy font-medium transition-colors";
-                
+
                 btn.onclick = () => {
                     if (pickedythings.includes(gen)) {
                         pickedythings = pickedythings.filter(x => x !== gen);
@@ -1565,36 +3422,45 @@
                     }
                     plasterthegames();
                 };
-                
+
                 fbox.appendChild(btn);
             }
+        }
+        function itsjunk(nam, u) {
+            let n = String(nam || "").trim().toLowerCase();
+            let l = String(u || "").toLowerCase();
+            if (/^\[\s*!+\s*\]/.test(n)) return true;
+            if (l.includes("discord.gg/") || l.includes("discord.com/invite/") || l.includes("discordapp.com/invite/")) return true;
+            if (/(^|[^a-z0-9])\.gg\//.test(n)) return true;
+
+            return false;
         }
 
         async function doalloftheshit() {
             try {
                 let rightnow = new Date().getTime();
-                let rawlink = "https://raw.githubusercontent.com/dahahe1/test/main/d.json?nocache=" + rightnow;
-                
+                let rawlink = "https://raw.githubusercontent.com/freebuisness/assets/main/zones.json?nocache=" + rightnow;
+
                 let req = await fetch(rawlink);
-                
+
                 if (!req.ok) {
-                    req = await fetch("https://cdn.jsdelivr.net/gh/dahahe1/test/d.json?nocache=" + rightnow);
+                    req = await fetch("https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json?nocache=" + rightnow);
                 }
-                
+
                 if (!req.ok) {
                     yellerror("Failed to load your JSON file. HTTP " + req.status);
                     return;
                 }
-                
+
                 let rawtext = await req.text();
                 let roughgames = [];
-                
+
                 try {
                     let cleantext = rawtext.replace(/,\s*(?=[\]}])/g, '');
                     cleantext = cleantext.replace(/}\s*{/g, '},{');
-                    
+
                     let j = JSON.parse(cleantext);
-                    
+
                     roughgames = j.games && j.games.games ? j.games.games : j;
                     if (!Array.isArray(roughgames)) {
                         if (Array.isArray(j.games)) roughgames = j.games;
@@ -1607,13 +3473,13 @@
                     while ((match = regex.exec(rawtext)) !== null) {
                         let startIdx = match.index;
                         let braces = 0, inString = false, escape = false, endIdx = -1;
-                        
+
                         for (let i = startIdx; i < rawtext.length; i++) {
                             let char = rawtext[i];
                             if (escape) { escape = false; continue; }
                             if (char === '\\') { escape = true; continue; }
                             if (char === '"') { inString = !inString; continue; }
-                            
+
                             if (!inString) {
                                 if (char === '{') braces++;
                                 else if (char === '}') {
@@ -1625,7 +3491,7 @@
                                 }
                             }
                         }
-                        
+
                         if (endIdx !== -1) {
                             try {
                                 let objStr = rawtext.substring(startIdx, endIdx + 1).replace(/,\s*(?=[\]}])/g, '');
@@ -1633,26 +3499,28 @@
                                 if (obj.title || obj.name || obj.gameId || obj.url) {
                                     roughgames.push(obj);
                                 }
-                            } catch(e) {}
-                            regex.lastIndex = endIdx; 
+                            } catch (e) { }
+                            regex.lastIndex = endIdx;
                         }
                     }
-                    
-                    if(roughgames.length === 0) {
+
+                    if (roughgames.length === 0) {
                         yellerror("Failed to load your JSON file. It is completely broken.");
                         return;
                     }
                 }
-                
+
+                roughgames = roughgames.filter(g => !itsjunk(g.title || g.name, g.url || g.game));
+
                 mygamez = roughgames.map(g => {
                     let htmlurl = "https://cdn.jsdelivr.net/gh/freebuisness/html@main";
                     let coverurl = "https://raw.githubusercontent.com/freebuisness/covers/main";
-                    
+
                     let isweirdgame = g.id !== undefined && g.gameId === undefined;
-                    
+
                     let dacover = g.imageCover || g.cover || "";
                     if (dacover.includes("{COVER_URL}")) dacover = dacover.replace("{COVER_URL}", coverurl);
-                    
+
                     let daurl = g.url || g.game || "";
 
                     if (daurl.includes("<iframe") && daurl.includes("src=")) {
@@ -1675,7 +3543,7 @@
                             daurl = htmlurl + "/372.html";
                         }
                     }
-                    
+
                     let dafinalname = g.title || g.name || "unknown";
                     let isbadboy = g.nsfw || "nah";
                     if (dafinalname.toLowerCase().includes("epstein")) isbadboy = "yes";
@@ -1696,28 +3564,28 @@
 
                 let seenem = {};
                 let freshgamez = [];
-                for(let g of mygamez) {
+                for (let g of mygamez) {
                     let cleanname = g.title.toLowerCase().trim();
-                    if(!superbadstufftoremove.includes(cleanname) && !seenem[cleanname]) {
+                    if (!superbadstufftoremove.includes(cleanname) && !seenem[cleanname]) {
                         seenem[cleanname] = true;
                         freshgamez.push(g);
                     }
                 }
-                
+
                 let goodies = [];
                 let weirdos = [];
-                for(let g of freshgamez) {
-                    if(g.isweird) weirdos.push(g);
+                for (let g of freshgamez) {
+                    if (g.isweird) weirdos.push(g);
                     else goodies.push(g);
                 }
-                
+
                 for (let i = weirdos.length - 1; i > 0; i--) {
                     let j = Math.floor(Math.random() * (i + 1));
                     let tempy = weirdos[i];
                     weirdos[i] = weirdos[j];
                     weirdos[j] = tempy;
                 }
-                
+
                 let mixemup = [];
                 let weirdspot = 0;
                 for (let g of freshgamez) {
@@ -1728,14 +3596,14 @@
                         mixemup.push(g);
                     }
                 }
-                
+
                 mygamez = mixemup;
 
                 let hist = JSON.parse(localStorage.getItem("xtal_history") || "[]");
-                let safedahist = hist.filter(h => !superbadstufftoremove.includes(h.toLowerCase().trim()));
+                let safedahist = hist.filter(h => !superbadstufftoremove.includes(h.toLowerCase().trim()) && !itsjunk(h, ""));
                 localStorage.setItem("xtal_history", JSON.stringify(safedahist));
 
-                myfavs = myfavs.filter(f => !superbadstufftoremove.includes(f.toLowerCase().trim()));
+                myfavs = myfavs.filter(f => !superbadstufftoremove.includes(f.toLowerCase().trim()) && !itsjunk(f, ""));
                 localStorage.setItem("xtal_favs", JSON.stringify(myfavs));
 
                 document.getElementById("typebox").addEventListener("input", (e) => {
@@ -1743,6 +3611,10 @@
                     wordz = e.target.value;
                     plasterthegames();
                 });
+
+                await loadCustomGamesIntoCatalog();
+                updateSandboxUI();
+                updateAutoClickerHUD();
 
                 updatemodeui();
                 makemefilters();
@@ -1760,10 +3632,23 @@
                     }
                 }
 
-            } catch(e) {
-                yellerror("Failed to boot up: " + e.message);
+            } catch (e) {
+
+                try {
+                    await loadCustomGamesIntoCatalog();
+                    updateSandboxUI();
+                    updateAutoClickerHUD();
+                    updatemodeui();
+                    makemefilters();
+                    plasterthegames();
+                    plastertheapps();
+                    redohomepage();
+                    showmethetab("home");
+                } catch (innerErr) { }
+                yellerror("Offline / Notice: " + e.message);
             }
         }
     </script>
 </body>
+
 </html>
