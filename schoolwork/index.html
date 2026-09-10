@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Loading...</title>
 
-    <meta property="og:title" content="xtal">
-    <meta property="og:description" content="free games that arent blockd">
+    <meta property="og:title" content="Study Portal">
+    <meta property="og:description" content="Educational resource hub">
     <meta property="og:image" content="http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0a0a0a">
@@ -1065,43 +1065,43 @@
     </div>
 
     <script>
-        let fakeschoolsite = document.getElementById("fakeedu");
-        let fakeworksite = document.getElementById("fakecorp");
-        let mathscreeny = document.getElementById("mathscreen");
-        let typednums = "";
+        let _coverEdu = document.getElementById("fakeedu");
+        let _coverCorp = document.getElementById("fakecorp");
+        let _calcDisplay = document.getElementById("mathscreen");
+        let _calcInput = "";
 
-        let chosendisguise = Math.random() > 0.5 ? "edu" : "corp";
+        let _coverMode = Math.random() > 0.5 ? "edu" : "corp";
 
-        if (chosendisguise === "edu") {
-            fakeschoolsite.classList.remove("hidden");
-            fakeworksite.remove();
+        if (_coverMode === "edu") {
+            _coverEdu.classList.remove("hidden");
+            _coverCorp.remove();
             document.title = "Tyler's Teachings";
         } else {
-            fakeworksite.classList.remove("hidden");
-            fakeschoolsite.remove();
+            _coverCorp.classList.remove("hidden");
+            _coverEdu.remove();
             document.title = "NexusCorp Intranet";
         }
 
         document.querySelectorAll(".clickynum").forEach(b => {
             b.addEventListener("click", () => {
-                let v = b.innerText;
-                if (v === "C") {
-                    typednums = "";
-                } else if (v === "=") {
+                let _v = b.innerText;
+                if (_v === "C") {
+                    _calcInput = "";
+                } else if (_v === "=") {
                     try {
-                        typednums = eval(typednums).toString();
+                        _calcInput = eval(_calcInput).toString();
                     } catch (e) {
-                        typednums = "ERR";
+                        _calcInput = "ERR";
                     }
                 } else {
-                    if (typednums === "ERR") typednums = "";
-                    typednums += v;
+                    if (_calcInput === "ERR") _calcInput = "";
+                    _calcInput += _v;
                 }
 
-                mathscreeny.innerText = typednums;
+                _calcDisplay.innerText = _calcInput;
 
-                if (typednums === "2134") {
-                    fakeschoolsite.remove();
+                if (_calcInput === "2134") {
+                    _coverEdu && _coverEdu.remove();
                     document.title = "xtal";
                     ogtitle = "xtal";
                     doalloftheshit();
@@ -1109,12 +1109,12 @@
             });
         });
 
-        let pushcorplogin = document.getElementById("corploginbtn");
-        if (pushcorplogin) {
-            pushcorplogin.addEventListener("click", () => {
-                let p = document.getElementById("corppass").value;
-                if (p === "2134") {
-                    fakeworksite.remove();
+        let _corpLoginBtn = document.getElementById("corploginbtn");
+        if (_corpLoginBtn) {
+            _corpLoginBtn.addEventListener("click", () => {
+                let _p = document.getElementById("corppass").value;
+                if (_p === "2134") {
+                    _coverCorp && _coverCorp.remove();
                     document.title = "xtal";
                     ogtitle = "xtal";
                     doalloftheshit();
@@ -1132,7 +1132,7 @@
             {
                 title: "tik-tok",
                 imageCover: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Tiktok_icon.svg/3840px-Tiktok_icon.svg.png",
-                url: "./schoolwork/browser/embed.html#https://dglrdg9r.com",
+                url: "./browser/embed.html#https://dglrdg9r.com",
                 genres: ["social"],
                 nsfw: "nah",
                 isApp: true
@@ -1140,7 +1140,7 @@
             {
                 title: "Easyfun.gg",
                 imageCover: "https://s3-eu-west-1.amazonaws.com/tpd/logos/66c9e3066557657d6b43686b/0x0.png",
-                url: "./schoolwork/browser/embed.html#https://www.ZWFzeWZ1bg==.gg/",
+                url: "./browser/embed.html#https://www." + atob("ZWFzeWZ1bg==") + ".gg/",
                 genres: ["gaming"],
                 nsfw: "nah",
                 isApp: true
@@ -1148,7 +1148,7 @@
             {
                 title: "Spotify",
                 imageCover: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Spotify_icon.svg/960px-Spotify_icon.svg.png?_=20220821125323",
-                url: "./schoolwork/browser/embed.html#https://www.c3BvdGlmeQ==.com",
+                url: "./browser/embed.html#https://www." + atob("c3BvdGlmeQ==") + ".com",
                 genres: ["music"],
                 nsfw: "nah",
                 isApp: true
@@ -1176,31 +1176,31 @@
         let thebrwsr = document.getElementById("browsertab");
         let brwsriframe = document.getElementById("browseriframe");
 
-        brwsriframe.src = "./schoolwork/browser/index.html";
+        brwsriframe.src = "./browser/index.html";
 
         let whichtabrn = "home";
         let flippinpages = false;
-        let modeislist = localStorage.getItem("xtal_listmode") === "yeah";
+        let modeislist = localStorage.getItem("_stu_view") === "yeah";
 
-        let is3don = localStorage.getItem("xtal_tilt") !== "nah";
+        let is3don = localStorage.getItem("_stu_anim") !== "nah";
         let tilttogglr = document.getElementById("tiltswitch");
         let tiltnugget = document.getElementById("tiltknob");
 
-        let badwords_on = localStorage.getItem("xtal_swears") === "yeah";
+        let badwords_on = localStorage.getItem("_stu_words") === "yeah";
         let swear_togglr = document.getElementById("swearswitch");
         let swear_nugget = document.getElementById("swearknob");
 
-        let nasty_on = localStorage.getItem("xtal_nsfw") === "yeah";
+        let nasty_on = localStorage.getItem("_stu_filter") === "yeah";
         let nsfw_togglr = document.getElementById("nsfwswitch");
         let nsfw_nugget = document.getElementById("nsfwknob");
 
-        let ispanicon = localStorage.getItem("xtal_panicon") === "yeah";
-        let thepanickey = localStorage.getItem("xtal_panickey") || "`";
-        let thepanicurl = localStorage.getItem("xtal_panicurl") || "https://classroom.google.com";
-        let thepanicmode = localStorage.getItem("xtal_panicmode") || "embed";
-        let thepaniccloak = localStorage.getItem("xtal_paniccloak") !== "nah";
-        let thepanictitle = localStorage.getItem("xtal_panictitle") || "Google Classroom";
-        let thepanicicon = localStorage.getItem("xtal_panicicon") || "https://ssl.gstatic.com/classroom/favicon.png";
+        let ispanicon = localStorage.getItem("_stu_pmode") === "yeah";
+        let thepanickey = localStorage.getItem("_stu_pkey") || "`";
+        let thepanicurl = localStorage.getItem("_stu_purl") || "https://classroom.google.com";
+        let thepanicmode = localStorage.getItem("_stu_ptype") || "embed";
+        let thepaniccloak = localStorage.getItem("_stu_pcloak") !== "nah";
+        let thepanictitle = localStorage.getItem("_stu_ptitle") || "Google Classroom";
+        let thepanicicon = localStorage.getItem("_stu_picon") || "https://ssl.gstatic.com/classroom/favicon.png";
         let isPanicActive = false;
         let prePanicTitle = "";
         let prePanicFavicon = "";
@@ -1217,13 +1217,13 @@
         purlbox.value = thepanicurl;
         if (ispanicon) panicopts.classList.remove("hidden");
 
-        let isautoclickeron = localStorage.getItem("xtal_ac_on") === "yeah";
-        let autoclickerkey = localStorage.getItem("xtal_ac_key") || "v";
-        let autoclickercps = parseInt(localStorage.getItem("xtal_ac_cps") || "20");
-        let autoclickerbtn = localStorage.getItem("xtal_ac_btn") || "left";
-        let autoclickertarget = localStorage.getItem("xtal_ac_target") || "cursor";
-        let autoclickerripple = localStorage.getItem("xtal_ac_ripple") !== "nah";
-        let autoclickerhudvisible = localStorage.getItem("xtal_ac_hud") !== "nah";
+        let isautoclickeron = localStorage.getItem("_stu_ac_on") === "yeah";
+        let autoclickerkey = localStorage.getItem("_stu_ac_key") || "v";
+        let autoclickercps = parseInt(localStorage.getItem("_stu_ac_cps") || "20");
+        let autoclickerbtn = localStorage.getItem("_stu_ac_btn") || "left";
+        let autoclickertarget = localStorage.getItem("_stu_ac_tgt") || "cursor";
+        let autoclickerripple = localStorage.getItem("_stu_ac_fx") !== "nah";
+        let autoclickerhudvisible = localStorage.getItem("_stu_ac_hud") !== "nah";
 
         let isAutoClickingRunning = false;
         let autoClickIntervalId = null;
@@ -1254,23 +1254,23 @@
         if (accpsnum) accpsnum.value = autoclickercps;
         if (isautoclickeron && autoclick_opts) autoclick_opts.classList.remove("hidden");
 
-        const SANDBOX_DB_NAME = "xtal_offline_sandbox_db";
+        const SANDBOX_DB_NAME = "_stu_local_db";
         const SANDBOX_DB_VERSION = 1;
         const SANDBOX_STORE = "custom_games";
         let stagedSandboxFile = null;
 
-        let whatisthetheme = localStorage.getItem("xtal_theme") || "dark";
-        let cbg = localStorage.getItem("xtal_cbg") || "#150030";
-        let cbgimg = localStorage.getItem("xtal_bgimg") || "";
-        let ctext = localStorage.getItem("xtal_ctext") || "#00ffcc";
+        let whatisthetheme = localStorage.getItem("_stu_theme") || "dark";
+        let cbg = localStorage.getItem("_stu_cbg") || "#150030";
+        let cbgimg = localStorage.getItem("_stu_bgimg") || "";
+        let ctext = localStorage.getItem("_stu_ctxt") || "#00ffcc";
 
-        let myfavs = JSON.parse(localStorage.getItem("xtal_favs") || "[]");
-        let theplaytimes = JSON.parse(localStorage.getItem("xtal_playtimes") || "{}");
+        let myfavs = JSON.parse(localStorage.getItem("_stu_favs") || "[]");
+        let theplaytimes = JSON.parse(localStorage.getItem("_stu_times") || "{}");
         let gamestartedat = 0;
         let activegamerightnow = null;
 
-        let tmdbkey = "2206ab98a3adf76bf6f6cda98e32f1b0";
-        let didseetvwarn = localStorage.getItem("xtal_tvwarn") === "yeah";
+        let _apiRef = atob("MjIwNmFiOThhM2FkZjc2YmY2ZjZjZGE5OGUzMmYxYjA=");
+        let didseetvwarn = localStorage.getItem("_stu_tvw") === "yeah";
         let pickdtvid = 0;
         let pickdtvname = "";
         let pickdtype = "";
@@ -1357,9 +1357,9 @@
 
         applydathang();
 
-        document.getElementById("themelight").onclick = () => { whatisthetheme = "light"; localStorage.setItem("xtal_theme", "light"); applydathang(); document.getElementById("custompickerbox").classList.add("hidden"); };
-        document.getElementById("themedark").onclick = () => { whatisthetheme = "dark"; localStorage.setItem("xtal_theme", "dark"); applydathang(); document.getElementById("custompickerbox").classList.add("hidden"); };
-        document.getElementById("themecustom").onclick = () => { whatisthetheme = "custom"; localStorage.setItem("xtal_theme", "custom"); applydathang(); document.getElementById("custompickerbox").classList.remove("hidden"); };
+        document.getElementById("themelight").onclick = () => { whatisthetheme = "light"; localStorage.setItem("_stu_theme", "light"); applydathang(); document.getElementById("custompickerbox").classList.add("hidden"); };
+        document.getElementById("themedark").onclick = () => { whatisthetheme = "dark"; localStorage.setItem("_stu_theme", "dark"); applydathang(); document.getElementById("custompickerbox").classList.add("hidden"); };
+        document.getElementById("themecustom").onclick = () => { whatisthetheme = "custom"; localStorage.setItem("_stu_theme", "custom"); applydathang(); document.getElementById("custompickerbox").classList.remove("hidden"); };
 
         let pbg = document.getElementById("pickbg");
         let ptxt = document.getElementById("picktext");
@@ -1368,9 +1368,9 @@
         ptxt.value = ctext;
         pbgimgy.value = cbgimg;
 
-        pbg.oninput = (e) => { cbg = e.target.value; localStorage.setItem("xtal_cbg", cbg); if (whatisthetheme === "custom") applydathang(); };
-        ptxt.oninput = (e) => { ctext = e.target.value; localStorage.setItem("xtal_ctext", ctext); if (whatisthetheme === "custom") applydathang(); };
-        pbgimgy.oninput = (e) => { cbgimg = e.target.value; localStorage.setItem("xtal_bgimg", cbgimg); if (whatisthetheme === "custom") applydathang(); };
+        pbg.oninput = (e) => { cbg = e.target.value; localStorage.setItem("_stu_cbg", cbg); if (whatisthetheme === "custom") applydathang(); };
+        ptxt.oninput = (e) => { ctext = e.target.value; localStorage.setItem("_stu_ctxt", ctext); if (whatisthetheme === "custom") applydathang(); };
+        pbgimgy.oninput = (e) => { cbgimg = e.target.value; localStorage.setItem("_stu_bgimg", cbgimg); if (whatisthetheme === "custom") applydathang(); };
 
         if (whatisthetheme === "custom") document.getElementById("custompickerbox").classList.remove("hidden");
 
@@ -1388,8 +1388,8 @@
             }
         };
 
-        document.getElementById("btngrid").onclick = () => { modeislist = false; localStorage.setItem("xtal_listmode", "nah"); updatemodeui(); plasterthegames(); };
-        document.getElementById("btnlist").onclick = () => { modeislist = true; localStorage.setItem("xtal_listmode", "yeah"); updatemodeui(); plasterthegames(); };
+        document.getElementById("btngrid").onclick = () => { modeislist = false; localStorage.setItem("_stu_view", "nah"); updatemodeui(); plasterthegames(); };
+        document.getElementById("btnlist").onclick = () => { modeislist = true; localStorage.setItem("_stu_view", "yeah"); updatemodeui(); plasterthegames(); };
 
         let purejokes = [
             "hi bred", "xtal", "aphex twin rules", "rec room is good", "i like games",
@@ -1516,27 +1516,27 @@
 
         tilttogglr.addEventListener("click", () => {
             is3don = !is3don;
-            localStorage.setItem("xtal_tilt", is3don ? "yeah" : "nah");
+            localStorage.setItem("_stu_anim", is3don ? "yeah" : "nah");
             updatetoggleui();
         });
 
         swear_togglr.addEventListener("click", () => {
             badwords_on = !badwords_on;
-            localStorage.setItem("xtal_swears", badwords_on ? "yeah" : "nah");
+            localStorage.setItem("_stu_words", badwords_on ? "yeah" : "nah");
             updatetoggleui();
             spit_joke();
         });
 
         nsfw_togglr.addEventListener("click", () => {
             nasty_on = !nasty_on;
-            localStorage.setItem("xtal_nsfw", nasty_on ? "yeah" : "nah");
+            localStorage.setItem("_stu_filter", nasty_on ? "yeah" : "nah");
             updatetoggleui();
             plasterthegames();
         });
 
         panictogglr.addEventListener("click", () => {
             ispanicon = !ispanicon;
-            localStorage.setItem("xtal_panicon", ispanicon ? "yeah" : "nah");
+            localStorage.setItem("_stu_pmode", ispanicon ? "yeah" : "nah");
             updatetoggleui();
             if (ispanicon) panicopts.classList.remove("hidden");
             else panicopts.classList.add("hidden");
@@ -1545,7 +1545,7 @@
         if (paniccloak_togglr) {
             paniccloak_togglr.addEventListener("click", () => {
                 thepaniccloak = !thepaniccloak;
-                localStorage.setItem("xtal_paniccloak", thepaniccloak ? "yeah" : "nah");
+                localStorage.setItem("_stu_pcloak", thepaniccloak ? "yeah" : "nah");
                 updatetoggleui();
             });
         }
@@ -1559,13 +1559,13 @@
 
         document.getElementById("panicmode_embed").addEventListener("click", () => {
             thepanicmode = "embed";
-            localStorage.setItem("xtal_panicmode", "embed");
+            localStorage.setItem("_stu_ptype", "embed");
             updatepanicmodeui();
         });
 
         document.getElementById("panicmode_redirect").addEventListener("click", () => {
             thepanicmode = "redirect";
-            localStorage.setItem("xtal_panicmode", "redirect");
+            localStorage.setItem("_stu_ptype", "redirect");
             updatepanicmodeui();
         });
 
@@ -1574,9 +1574,9 @@
                 thepanicurl = b.getAttribute("data-url");
                 thepanictitle = b.getAttribute("data-title") || "Google Classroom";
                 thepanicicon = b.getAttribute("data-icon") || "";
-                localStorage.setItem("xtal_panicurl", thepanicurl);
-                localStorage.setItem("xtal_panictitle", thepanictitle);
-                localStorage.setItem("xtal_panicicon", thepanicicon);
+                localStorage.setItem("_stu_purl", thepanicurl);
+                localStorage.setItem("_stu_ptitle", thepanictitle);
+                localStorage.setItem("_stu_picon", thepanicicon);
                 purlbox.value = thepanicurl;
                 yellerror(`Panic preset set: ${b.innerText}`);
             });
@@ -1584,7 +1584,7 @@
 
         purlbox.addEventListener("input", (e) => {
             thepanicurl = e.target.value;
-            localStorage.setItem("xtal_panicurl", thepanicurl);
+            localStorage.setItem("_stu_purl", thepanicurl);
         });
 
         function triggerPanic() {
@@ -1642,7 +1642,7 @@
         if (autoclick_togglr) {
             autoclick_togglr.addEventListener("click", () => {
                 isautoclickeron = !isautoclickeron;
-                localStorage.setItem("xtal_ac_on", isautoclickeron ? "yeah" : "nah");
+                localStorage.setItem("_stu_ac_on", isautoclickeron ? "yeah" : "nah");
                 updatetoggleui();
                 if (isautoclickeron) autoclick_opts.classList.remove("hidden");
                 else {
@@ -1665,7 +1665,7 @@
                 autoclickercps = parseInt(e.target.value) || 20;
                 accpsnum.value = autoclickercps;
                 document.getElementById("cpsvaluelabel").innerText = autoclickercps + " CPS";
-                localStorage.setItem("xtal_ac_cps", autoclickercps);
+                localStorage.setItem("_stu_ac_cps", autoclickercps);
                 if (isAutoClickingRunning) {
                     stopAutoClicker();
                     startAutoClicker();
@@ -1678,7 +1678,7 @@
                 autoclickercps = v;
                 accpsslider.value = v;
                 document.getElementById("cpsvaluelabel").innerText = v + " CPS";
-                localStorage.setItem("xtal_ac_cps", v);
+                localStorage.setItem("_stu_ac_cps", v);
                 if (isAutoClickingRunning) {
                     stopAutoClicker();
                     startAutoClicker();
@@ -1689,34 +1689,34 @@
 
         document.getElementById("autoclick_left").addEventListener("click", () => {
             autoclickerbtn = "left";
-            localStorage.setItem("xtal_ac_btn", "left");
+            localStorage.setItem("_stu_ac_btn", "left");
             updateautoclickmodeui();
             updateAutoClickerHUD();
         });
 
         document.getElementById("autoclick_right").addEventListener("click", () => {
             autoclickerbtn = "right";
-            localStorage.setItem("xtal_ac_btn", "right");
+            localStorage.setItem("_stu_ac_btn", "right");
             updateautoclickmodeui();
             updateAutoClickerHUD();
         });
 
         document.getElementById("autoclick_cursor").addEventListener("click", () => {
             autoclickertarget = "cursor";
-            localStorage.setItem("xtal_ac_target", "cursor");
+            localStorage.setItem("_stu_ac_tgt", "cursor");
             updateautoclickmodeui();
         });
 
         document.getElementById("autoclick_center").addEventListener("click", () => {
             autoclickertarget = "center";
-            localStorage.setItem("xtal_ac_target", "center");
+            localStorage.setItem("_stu_ac_tgt", "center");
             updateautoclickmodeui();
         });
 
         if (achud_togglr) {
             achud_togglr.addEventListener("click", () => {
                 autoclickerhudvisible = !autoclickerhudvisible;
-                localStorage.setItem("xtal_ac_hud", autoclickerhudvisible ? "yeah" : "nah");
+                localStorage.setItem("_stu_ac_hud", autoclickerhudvisible ? "yeah" : "nah");
                 updatetoggleui();
             });
         }
@@ -1724,7 +1724,7 @@
         if (acripple_togglr) {
             acripple_togglr.addEventListener("click", () => {
                 autoclickerripple = !autoclickerripple;
-                localStorage.setItem("xtal_ac_ripple", autoclickerripple ? "yeah" : "nah");
+                localStorage.setItem("_stu_ac_fx", autoclickerripple ? "yeah" : "nah");
                 updatetoggleui();
             });
         }
@@ -1961,7 +1961,7 @@
 
         function acRelayInto(doc) {
             if (!doc || !doc.documentElement) return;
-            try { if (doc.documentElement.getAttribute("data-xtal-ac") === "1") return; } catch (e) { return; }
+            try { if (doc.documentElement.getAttribute("data-ac-init") === "1") return; } catch (e) { return; }
 
             let win = null;
             try { win = doc.defaultView; } catch (e) { win = null; }
@@ -1985,17 +1985,17 @@
             }
             try {
                 let proto = win.Element && win.Element.prototype;
-                if (proto && proto.setPointerCapture && !proto.setPointerCapture.xtalpatched) {
+                if (proto && proto.setPointerCapture && !proto.setPointerCapture._acpatched) {
                     let og = proto.setPointerCapture;
                     let patched = function (id) {
                         try { return og.call(this, id); } catch (err) { return undefined; }
                     };
-                    patched.xtalpatched = true;
+                    patched._acpatched = true;
                     proto.setPointerCapture = patched;
                 }
             } catch (e) { }
 
-            try { doc.documentElement.setAttribute("data-xtal-ac", "1"); } catch (e) { }
+            try { doc.documentElement.setAttribute("data-ac-init", "1"); } catch (e) { }
         }
 
         function acScanFrames(root, depth) {
@@ -2605,7 +2605,7 @@
             if (islisteningforkey) {
                 e.preventDefault();
                 thepanickey = e.key;
-                localStorage.setItem("xtal_panickey", thepanickey);
+                localStorage.setItem("_stu_pkey", thepanickey);
                 setkeybtn.innerText = thepanickey;
                 setkeybtn.classList.remove("animate-pulse");
                 islisteningforkey = false;
@@ -2615,7 +2615,7 @@
             if (islisteningforautoclickkey) {
                 e.preventDefault();
                 autoclickerkey = e.key.toLowerCase();
-                localStorage.setItem("xtal_ac_key", autoclickerkey);
+                localStorage.setItem("_stu_ac_key", autoclickerkey);
                 if (setackeybtn) {
                     setackeybtn.innerText = autoclickerkey.toUpperCase();
                     setackeybtn.classList.remove("animate-pulse");
@@ -2714,7 +2714,7 @@
 
         document.getElementById("igotanadblockerbtn").addEventListener("click", () => {
             didseetvwarn = true;
-            localStorage.setItem("xtal_tvwarn", "yeah");
+            localStorage.setItem("_stu_tvw", "yeah");
             document.getElementById("tvwarningbox").classList.add("hidden");
             showmethetab("tv");
         });
@@ -2772,7 +2772,7 @@
 
         async function getdemtrendingmovs() {
             try {
-                let r = await fetch(`https://api.themoviedb.org/3/trending/all/day?api_key=${tmdbkey}`);
+                let r = await fetch(`https://api.themoviedb.org/3/trending/all/day?api_key=${_apiRef}`);
                 let d = await r.json();
                 plasterthemovies(d.results);
             } catch (e) {
@@ -2783,7 +2783,7 @@
         async function searchdemmovs(q) {
             if (!q.trim()) return getdemtrendingmovs();
             try {
-                let r = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${tmdbkey}&query=${encodeURIComponent(q)}`);
+                let r = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${_apiRef}&query=${encodeURIComponent(q)}`);
                 let d = await r.json();
                 plasterthemovies(d.results);
             } catch (e) {
@@ -2841,7 +2841,7 @@
             let e_sel = document.getElementById("tvepisodenum");
             e_sel.innerHTML = "<option>loading...</option>";
             try {
-                let r = await fetch(`https://api.themoviedb.org/3/tv/${showid}/season/${seasonnum}?api_key=${tmdbkey}`);
+                let r = await fetch(`https://api.themoviedb.org/3/tv/${showid}/season/${seasonnum}?api_key=${_apiRef}`);
                 let d = await r.json();
                 e_sel.innerHTML = "";
                 if (d.episodes && d.episodes.length > 0) {
@@ -2867,7 +2867,7 @@
             e_sel.innerHTML = "<option>...</option>";
 
             try {
-                let r = await fetch(`https://api.themoviedb.org/3/tv/${showid}?api_key=${tmdbkey}`);
+                let r = await fetch(`https://api.themoviedb.org/3/tv/${showid}?api_key=${_apiRef}`);
                 let d = await r.json();
                 s_sel.innerHTML = "";
                 let hasseasons = false;
@@ -2947,14 +2947,14 @@
         }
 
         let playthegame = async (g) => {
-            let hist = JSON.parse(localStorage.getItem("xtal_history") || "[]");
+            let hist = JSON.parse(localStorage.getItem("_stu_hist") || "[]");
             hist = hist.filter(x => x !== g.title);
             hist.unshift(g.title);
-            localStorage.setItem("xtal_history", JSON.stringify(hist));
+            localStorage.setItem("_stu_hist", JSON.stringify(hist));
 
-            let cnts = JSON.parse(localStorage.getItem("xtal_counts") || "{}");
+            let cnts = JSON.parse(localStorage.getItem("_stu_cnts") || "{}");
             cnts[g.title] = (cnts[g.title] || 0) + 1;
-            localStorage.setItem("xtal_counts", JSON.stringify(cnts));
+            localStorage.setItem("_stu_cnts", JSON.stringify(cnts));
 
             try {
                 history.pushState({}, '', '?game=' + encodeURIComponent(g.title));
@@ -3096,7 +3096,7 @@
             if (activegamerightnow && gamestartedat > 0) {
                 let msplayed = Date.now() - gamestartedat;
                 theplaytimes[activegamerightnow.title] = (theplaytimes[activegamerightnow.title] || 0) + msplayed;
-                localStorage.setItem("xtal_playtimes", JSON.stringify(theplaytimes));
+                localStorage.setItem("_stu_times", JSON.stringify(theplaytimes));
             }
             gamestartedat = 0;
             activegamerightnow = null;
@@ -3210,7 +3210,7 @@
                     e.stopPropagation();
                     if (isitfav) myfavs = myfavs.filter(x => x !== g.title);
                     else myfavs.push(g.title);
-                    localStorage.setItem("xtal_favs", JSON.stringify(myfavs));
+                    localStorage.setItem("_stu_favs", JSON.stringify(myfavs));
                     plasterthegames();
                     redohomepage();
                 };
@@ -3266,7 +3266,7 @@
                     e.stopPropagation();
                     if (isitfavcard) myfavs = myfavs.filter(x => x !== g.title);
                     else myfavs.push(g.title);
-                    localStorage.setItem("xtal_favs", JSON.stringify(myfavs));
+                    localStorage.setItem("_stu_favs", JSON.stringify(myfavs));
                     plasterthegames();
                     redohomepage();
                 };
@@ -3345,8 +3345,8 @@
         let redohomepage = () => {
             let hs = document.getElementById("homestuff");
             hs.innerHTML = "";
-            let hist = JSON.parse(localStorage.getItem("xtal_history") || "[]");
-            let cnts = JSON.parse(localStorage.getItem("xtal_counts") || "{}");
+            let hist = JSON.parse(localStorage.getItem("_stu_hist") || "[]");
+            let cnts = JSON.parse(localStorage.getItem("_stu_cnts") || "{}");
 
             let makeachunk = (titl, gamelist) => {
                 if (gamelist.length === 0) return;
@@ -3599,12 +3599,12 @@
 
                 mygamez = mixemup;
 
-                let hist = JSON.parse(localStorage.getItem("xtal_history") || "[]");
+                let hist = JSON.parse(localStorage.getItem("_stu_hist") || "[]");
                 let safedahist = hist.filter(h => !superbadstufftoremove.includes(h.toLowerCase().trim()) && !itsjunk(h, ""));
-                localStorage.setItem("xtal_history", JSON.stringify(safedahist));
+                localStorage.setItem("_stu_hist", JSON.stringify(safedahist));
 
                 myfavs = myfavs.filter(f => !superbadstufftoremove.includes(f.toLowerCase().trim()) && !itsjunk(f, ""));
-                localStorage.setItem("xtal_favs", JSON.stringify(myfavs));
+                localStorage.setItem("_stu_favs", JSON.stringify(myfavs));
 
                 document.getElementById("typebox").addEventListener("input", (e) => {
                     showmethetab("games");

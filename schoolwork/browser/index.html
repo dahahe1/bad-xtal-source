@@ -20,95 +20,84 @@
 </head>
 
 <body>
-<!-- uhh cloaking and stuff-->
     <script>
-      //tab cloak
       (function(){
-    // Tab cloak presets - available globally
-    window.CLOAKS = {
-        google: { title: 'Google', icon: '/s/assets/google.ico' },
-        classroom: { title: 'Google Classroom', icon: '/s/assets/classroom.ico' },
-        drive: { title: 'My Drive - Google Drive', icon: '/s/assets/drive.png' },
-        gmail: { title: 'Gmail', icon: '/s/assets/gmail.ico' },
-        ixl: { title: 'IXL | Dashboard', icon: '/s/assets/ixl.png' },
-        meet: { title: 'Google Meet', icon: '/s/assets/meet.png' },
-        docs: { title: 'Document - Google Docs', icon: '/s/assets/docs.ico' },
-        sheets: { title: 'Spreadsheet - Google Sheets', icon: '/s/assets/sheets.ico' },
-        slides: { title: 'Presentation - Google Slides', icon: '/s/assets/slides.ico' }
-    };
+        window.CLOAKS = {
+            google: { title: 'Google', icon: '/s/assets/google.ico' },
+            classroom: { title: 'Google Classroom', icon: '/s/assets/classroom.ico' },
+            drive: { title: 'My Drive - Google Drive', icon: '/s/assets/drive.png' },
+            gmail: { title: 'Gmail', icon: '/s/assets/gmail.ico' },
+            ixl: { title: 'IXL | Dashboard', icon: '/s/assets/ixl.png' },
+            meet: { title: 'Google Meet', icon: '/s/assets/meet.png' },
+            docs: { title: 'Document - Google Docs', icon: '/s/assets/docs.ico' },
+            sheets: { title: 'Spreadsheet - Google Sheets', icon: '/s/assets/sheets.ico' },
+            slides: { title: 'Presentation - Google Slides', icon: '/s/assets/slides.ico' }
+        };
 
-    window.DEFAULT_CLOAK = { title: "Markos's Classroom", icon: '/s/dogfavi.png' };
+        window.DEFAULT_CLOAK = { title: "Markos's Classroom", icon: '/s/dogfavi.png' };
 
-    // Apply cloak immediately on page load (before DOMContentLoaded)
-    function applyTabCloak() {
-        try {
-            var saved = localStorage.getItem('tabCloak');
-            if (!saved) return;
-            
-            var data = JSON.parse(saved);
-            if (!data || !data.title || !data.icon) return;
+        function applyTabCloak() {
+            try {
+                var _saved = localStorage.getItem('_cfg_cloak');
+                if (!_saved) return;
 
-            // Set title immediately
-            document.title = data.title;
+                var _data = JSON.parse(_saved);
+                if (!_data || !_data.title || !_data.icon) return;
 
-            // Set favicon
-            var favicon = document.querySelector("link[rel='icon']");
-            if (!favicon) {
-                favicon = document.createElement('link');
-                favicon.rel = 'icon';
-                document.head.appendChild(favicon);
+                document.title = _data.title;
+
+                var _fav = document.querySelector("link[rel='icon']");
+                if (!_fav) {
+                    _fav = document.createElement('link');
+                    _fav.rel = 'icon';
+                    document.head.appendChild(_fav);
+                }
+                _fav.href = _data.icon;
+            } catch (e) { }
+        }
+
+        applyTabCloak();
+
+        window.applyCloakSelection = function(_key) {
+            var _preset = window.CLOAKS[_key] || window.DEFAULT_CLOAK;
+            document.title = _preset.title;
+
+            var _fav = document.querySelector("link[rel='icon']");
+            if (!_fav) {
+                _fav = document.createElement('link');
+                _fav.rel = 'icon';
+                document.head.appendChild(_fav);
             }
-            favicon.href = data.icon;
-        } catch (e) {
-            // silently fail if localStorage is unavailable or data is corrupted
-        }
-    }
+            _fav.href = _preset.icon;
 
-    // Apply cloak as early as possible
-    applyTabCloak();
+            localStorage.setItem('_cfg_cloak', JSON.stringify({ key: _key, title: _preset.title, icon: _preset.icon }));
 
-    // Expose global function for settings page to call
-    window.applyCloakSelection = function(key) {
-        var preset = window.CLOAKS[key] || window.DEFAULT_CLOAK;
-        document.title = preset.title;
+            var _status = document.getElementById('cloakStatus');
+            if (_status) {
+                _status.textContent = 'Current: ' + _preset.title;
+            }
+        };
 
-        var favicon = document.querySelector("link[rel='icon']");
-        if (!favicon) {
-            favicon = document.createElement('link');
-            favicon.rel = 'icon';
-            document.head.appendChild(favicon);
-        }
-        favicon.href = preset.icon;
-
-        localStorage.setItem('tabCloak', JSON.stringify({ key: key, title: preset.title, icon: preset.icon }));
-        
-        // Update status if on settings page
-        var status = document.getElementById('cloakStatus');
-        if (status) {
-            status.textContent = 'Current: ' + preset.title;
-        }
-    };
-
-})();
+    })();
     </script>
 
     <!-- App Container -->
     <div id="app"></div>
 
-    <!-- Proxy Settings Modal -->
-    <div class="wisp-settings-modal hidden" id="wisp-settings-modal">
+    <!-- Network Settings Panel -->
+    <div class="wisp-settings-modal hidden" id="net-settings-panel">
         <div class="settings-card">
             <div class="settings-header">
-                <h2><i class="fa-solid fa-server"></i> proxy settings</h2>
-                <button class="close-btn" id="close-wisp-modal"><i class="fa-solid fa-xmark"></i></button>
+                <h2><i class="fa-solid fa-server"></i> network settings</h2>
+                <button class="close-btn" id="close-net-panel"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="settings-content">
                 <div class="section-title">Select Server</div>
-                <div class="server-list" id="server-list"></div>
+                <div class="server-list" id="relay-list"></div>
                 <div class="section-title mt-4">Custom Server</div>
                 <div class="custom-input-group">
-                    <input type="text" id="custom-wisp-input" placeholder="wss://your-wisp-server.com/wisp/">
-                    <button id="save-custom-wisp"><i class="fa-solid fa-plus"></i></button>
+                    <input type="text" id="custom-relay-input" placeholder="wss://your-server.com/wisp/">
+                    <button id="save-custom-relay"><i class="fa-solid fa-plus"></i></button>
                 </div>
             </div>
             <div class="settings-footer">

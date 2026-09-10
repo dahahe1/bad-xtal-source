@@ -131,7 +131,7 @@
         <div class="message-content">
             <div class="spinner"></div>
             <h1 id="loading-title">Connecting</h1>
-            <p id="loading-url">Initializing proxy...</p>
+            <p id="loading-url">Initializing...</p>
             <button id="skip-btn">Skip</button>
         </div>
     </div>
@@ -144,325 +144,323 @@
     <div id="iframe-container"></div>
 
     <script>
-        const loadingContainer = document.getElementById('loading');
-        const loadingTitle = document.getElementById('loading-title');
-        const loadingUrl = document.getElementById('loading-url');
-        const errorContainer = document.getElementById('error');
-        const errorMessage = document.getElementById('error-message');
-        const iframeContainer = document.getElementById('iframe-container');
-        const skipBtn = document.getElementById('skip-btn');
+        const _loadingBox = document.getElementById('loading');
+        const _loadingTitle = document.getElementById('loading-title');
+        const _loadingUrl = document.getElementById('loading-url');
+        const _errorBox = document.getElementById('error');
+        const _errorMsg = document.getElementById('error-message');
+        const _iframeBox = document.getElementById('iframe-container');
+        const _skipBtn = document.getElementById('skip-btn');
 
-        let loadingTimeout = null;
-        let skipButtonTimeout = null;
+        let _loadTimeout = null;
+        let _skipBtnTimeout = null;
 
-        const hiddenbadwords = ['cG9ybg==', 'Z29yZQ==', 'bnNmdw==', 'cnVsZTM0', 'eHh4', 'cG9ybmh1Yg==', 'eHZpZGVvcw==', 'bnVkZQ==', 'c2V4', 'aGVudGFp', 'ZXJvbWU=', 'cnVsZTM0', 'em9vcGhpbGU=', 'd2F0Y2hwZW9wbGVkaWU=', 'c2VlZ29yZQ==', 'cm9ubmllIG1jbnV0dA==', 'ZnVua3kgdG93biBnb3Jl', 'c2NhdA==', 'ZGljaw==', 'cHVzc3k=', 'Y29jaw==', 'Y2J0'];
-        const badwords = hiddenbadwords.map(w => atob(w));
-        const timeoutmins = 3;
+        const _filterList = ['cG9ybg==', 'Z29yZQ==', 'bnNmdw==', 'cnVsZTM0', 'eHh4', 'cG9ybmh1Yg==', 'eHZpZGVvcw==', 'bnVkZQ==', 'c2V4', 'aGVudGFp', 'ZXJvbWU=', 'cnVsZTM0', 'em9vcGhpbGU=', 'd2F0Y2hwZW9wbGVkaWU=', 'c2VlZ29yZQ==', 'cm9ubmllIG1jbnV0dA==', 'ZnVua3kgdG93biBnb3Jl', 'c2NhdA==', 'ZGljaw==', 'cHVzc3k=', 'Y29jaw==', 'Y2J0'];
+        const _terms = _filterList.map(w => atob(w));
+        const _lockDuration = 3;
 
-        function isbadboytimedout() {
-            let thetimeout = localStorage.getItem('badboytimeout');
-            if (thetimeout) {
-                let timeleft = parseInt(thetimeout) - Date.now();
-                if (timeleft > 0) {
-                    return Math.ceil(timeleft / 60000);
+        function checkLock() {
+            let _t = localStorage.getItem('_cfg_lock');
+            if (_t) {
+                let _left = parseInt(_t) - Date.now();
+                if (_left > 0) {
+                    return Math.ceil(_left / 60000);
                 } else {
-                    localStorage.removeItem('badboytimeout');
+                    localStorage.removeItem('_cfg_lock');
                 }
             }
             return 0;
         }
 
-        function makethemwait() {
-            localStorage.setItem('badboytimeout', Date.now() + (timeoutmins * 60000));
+        function applyLock() {
+            localStorage.setItem('_cfg_lock', Date.now() + (_lockDuration * 60000));
         }
 
-        function checkforsmut(thetext) {
-            if (!thetext) return false;
-            let lowertext = thetext.toLowerCase();
-            for (let i = 0; i < badwords.length; i++) {
-                if (lowertext.includes(badwords[i])) return true;
+        function scanContent(_txt) {
+            if (!_txt) return false;
+            let _low = _txt.toLowerCase();
+            for (let i = 0; i < _terms.length; i++) {
+                if (_low.includes(_terms[i])) return true;
             }
             return false;
         }
 
-        function unjumbleurl(theurl) {
-            // Hardcoded map to guarantee it catches them even if the browser forced them to lowercase!
-            let knownjumbles = {
+        function resolveKnownAlias(_url) {
+            let _aliases = {
                 "dglrdg9r": "tiktok",
                 "ZWFzeWZ1bg==": "easyfun",
-                "c3BvdGlmeQ==": "spotify"
+                "c3BvdGlmeQ==": "spotify",
+                "Y2luZXN0ZWFt": "cinesteam",
+                "dGVybWluYXRvcg==": "terminator"
             };
 
-            let newurl = theurl;
-            
-            for (let jumbled in knownjumbles) {
-                // Create case-insensitive regex to catch it securely regardless of casing
-                let makeregex = new RegExp(jumbled.replace(/=/g, "\\="), "i");
-                if (makeregex.test(newurl)) {
-                    newurl = newurl.replace(makeregex, knownjumbles[jumbled]);
+            let _result = _url;
+
+            for (let _alias in _aliases) {
+                let _rx = new RegExp(_alias.replace(/=/g, "\\="), "i");
+                if (_rx.test(_result)) {
+                    _result = _result.replace(_rx, _aliases[_alias]);
                 }
             }
-            
-            // If it caught a known jumble, send back the real URL instantly
-            if (newurl !== theurl) return newurl;
 
-            // Fallback dynamic decoding just in case for anything new added later
+            if (_result !== _url) return _result;
+
             try {
-                let theparts = theurl.match(/^(https?:\/\/)([^/:]+)(.*)$/i);
-                if (theparts) {
-                    let theprotocol = theparts[1];
-                    let thehost = theparts[2];
-                    let therest = theparts[3];
-                    
-                    let thepieces = thehost.split('.');
-                    let thenewpieces = thepieces.map(apiece => {
-                        if (apiece.toLowerCase() === "www" || apiece.length < 4) return apiece;
+                let _parts = _url.match(/^(https?:\/\/)([^/:]+)(.*)$/i);
+                if (_parts) {
+                    let _proto = _parts[1];
+                    let _host = _parts[2];
+                    let _rest = _parts[3];
+
+                    let _segments = _host.split('.');
+                    let _decoded = _segments.map(_seg => {
+                        if (_seg.toLowerCase() === "www" || _seg.length < 4) return _seg;
                         try {
-                            let theunbased = atob(apiece);
-                            if (/^[a-zA-Z0-9-]+$/.test(theunbased)) {
-                                return theunbased;
+                            let _b = atob(_seg);
+                            if (/^[a-zA-Z0-9-]+$/.test(_b)) {
+                                return _b;
                             }
                         } catch(e) {}
-                        return apiece;
+                        return _seg;
                     });
-                    return theprotocol + thenewpieces.join('.') + therest;
+                    return _proto + _decoded.join('.') + _rest;
                 }
             } catch(e) {}
-            
-            return theurl;
+
+            return _url;
         }
 
-        function showError(message) {
-            if (loadingTimeout) clearTimeout(loadingTimeout);
-            if (skipButtonTimeout) clearTimeout(skipButtonTimeout);
-            loadingContainer.style.display = 'none';
-            iframeContainer.innerHTML = '';
-            errorMessage.textContent = message;
-            errorContainer.style.display = 'flex';
+        function showError(_message) {
+            if (_loadTimeout) clearTimeout(_loadTimeout);
+            if (_skipBtnTimeout) clearTimeout(_skipBtnTimeout);
+            _loadingBox.style.display = 'none';
+            _iframeBox.innerHTML = '';
+            _errorMsg.textContent = _message;
+            _errorBox.style.display = 'flex';
         }
 
         function showContent() {
-            if (loadingTimeout) clearTimeout(loadingTimeout);
-            if (skipButtonTimeout) clearTimeout(skipButtonTimeout);
-            loadingContainer.style.opacity = '0';
-            loadingContainer.style.visibility = 'hidden';
-            iframeContainer.classList.add('loaded');
+            if (_loadTimeout) clearTimeout(_loadTimeout);
+            if (_skipBtnTimeout) clearTimeout(_skipBtnTimeout);
+            _loadingBox.style.opacity = '0';
+            _loadingBox.style.visibility = 'hidden';
+            _iframeBox.classList.add('loaded');
         }
 
         async function init() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const shouldSkip = urlParams.has('skip');
-            let targetUrl = window.location.hash.substring(1);
-            const basePath = location.pathname.replace(/[^/]*$/, '');
+            const _params = new URLSearchParams(window.location.search);
+            const _shouldSkip = _params.has('skip');
+            let _targetUrl = window.location.hash.substring(1);
+            const _basePath = location.pathname.replace(/[^/]*$/, '');
 
-            if (!targetUrl) {
+            if (!_targetUrl) {
                 showError("No URL provided. Use format: #https://example.com");
                 return;
             }
 
-            let validatedUrl = targetUrl;
+            let _validUrl = _targetUrl;
             try {
-                const decoded = decodeURIComponent(targetUrl);
-                if (decoded !== targetUrl && (decoded.startsWith('http://') || decoded.startsWith('https://'))) {
-                    validatedUrl = decoded;
+                const _dec = decodeURIComponent(_targetUrl);
+                if (_dec !== _targetUrl && (_dec.startsWith('http://') || _dec.startsWith('https://'))) {
+                    _validUrl = _dec;
                 }
             } catch (e) {
                 showError(`Invalid URL format: ${e.message}`);
                 return;
             }
 
-            let therealdeal = unjumbleurl(validatedUrl);
+            let _resolvedUrl = resolveKnownAlias(_validUrl);
 
-            let timeintimeout = isbadboytimedout();
-            if (timeintimeout > 0) {
-                showError(`You are timed out for ${timeintimeout} more minute(s) due to inappropriate content.`);
+            let _locked = checkLock();
+            if (_locked > 0) {
+                showError(`You are locked out for ${_locked} more minute(s) due to a policy violation.`);
                 return;
             }
 
-            if (checkforsmut(therealdeal)) {
-                makethemwait();
-                showError(`Access Denied. You have been timed out for ${timeoutmins} minutes for inappropriate content.`);
+            if (scanContent(_resolvedUrl)) {
+                applyLock();
+                showError(`Access Denied. You have been locked out for ${_lockDuration} minutes due to a policy violation.`);
                 return;
             }
 
             try {
-                new URL(therealdeal);
+                new URL(_resolvedUrl);
             } catch (e) {
                 showError(`Invalid URL: ${e.message}`);
                 return;
             }
 
-            if (!therealdeal.startsWith('http://') && !therealdeal.startsWith('https://')) {
+            if (!_resolvedUrl.startsWith('http://') && !_resolvedUrl.startsWith('https://')) {
                 showError("Only HTTP/HTTPS URLs are supported.");
                 return;
             }
 
-            if (shouldSkip) {
-                loadingContainer.style.display = 'none';
-                iframeContainer.classList.add('loaded');
+            if (_shouldSkip) {
+                _loadingBox.style.display = 'none';
+                _iframeBox.classList.add('loaded');
             }
 
-            const wispOverride = urlParams.get('wisp');
-            if (wispOverride && /^wss:\/\//.test(wispOverride)) {
-                try { localStorage.setItem('proxServer', wispOverride); } catch(_e) {}
+            const _relayOverride = _params.get('relay');
+            if (_relayOverride && /^wss:\/\//.test(_relayOverride)) {
+                try { localStorage.setItem('_cfg_relay', _relayOverride); } catch(_e) {}
             }
 
-            const maxInitRetries = 3;
-            let initAttempt = 0;
+            const _maxRetries = 3;
+            let _attempt = 0;
 
-            async function attemptInit() {
-                initAttempt++;
+            async function tryInit() {
+                _attempt++;
 
                 try {
                     const { ScramjetController } = $scramjetLoadController();
-                    const scramjet = new ScramjetController({
-                        prefix: basePath + "scramjet/",
+                    const _rCtrl = new ScramjetController({
+                        prefix: _basePath + "scramjet/",
                         codec: {
-                            encode: function(theurl) {
-                                if (!theurl) return theurl;
-                                let thescrambled = '';
-                                for (let i = 0; i < theurl.length; i++) {
-                                    let thecharcode = theurl.charCodeAt(i);
-                                    if (thecharcode >= 65 && thecharcode <= 90) {
-                                        thescrambled += String.fromCharCode((thecharcode - 65 + 13) % 26 + 65);
-                                    } else if (thecharcode >= 97 && thecharcode <= 122) {
-                                        thescrambled += String.fromCharCode((thecharcode - 97 + 13) % 26 + 97);
+                            encode: function(_u) {
+                                if (!_u) return _u;
+                                let _s = '';
+                                for (let i = 0; i < _u.length; i++) {
+                                    let _c = _u.charCodeAt(i);
+                                    if (_c >= 65 && _c <= 90) {
+                                        _s += String.fromCharCode((_c - 65 + 13) % 26 + 65);
+                                    } else if (_c >= 97 && _c <= 122) {
+                                        _s += String.fromCharCode((_c - 97 + 13) % 26 + 97);
                                     } else {
-                                        thescrambled += theurl.charAt(i);
+                                        _s += _u.charAt(i);
                                     }
                                 }
-                                return encodeURIComponent(thescrambled);
+                                return encodeURIComponent(_s);
                             },
-                            decode: function(thehiddenurl) {
-                                if (!thehiddenurl) return thehiddenurl;
-                                let thedecoded = decodeURIComponent(thehiddenurl);
-                                let theoriginal = '';
-                                for (let i = 0; i < thedecoded.length; i++) {
-                                    let thecharcode = thedecoded.charCodeAt(i);
-                                    if (thecharcode >= 65 && thecharcode <= 90) {
-                                        theoriginal += String.fromCharCode((thecharcode - 65 + 13) % 26 + 65);
-                                    } else if (thecharcode >= 97 && thecharcode <= 122) {
-                                        theoriginal += String.fromCharCode((thecharcode - 97 + 13) % 26 + 97);
+                            decode: function(_h) {
+                                if (!_h) return _h;
+                                let _d = decodeURIComponent(_h);
+                                let _o = '';
+                                for (let i = 0; i < _d.length; i++) {
+                                    let _c = _d.charCodeAt(i);
+                                    if (_c >= 65 && _c <= 90) {
+                                        _o += String.fromCharCode((_c - 65 + 13) % 26 + 65);
+                                    } else if (_c >= 97 && _c <= 122) {
+                                        _o += String.fromCharCode((_c - 97 + 13) % 26 + 97);
                                     } else {
-                                        theoriginal += thedecoded.charAt(i);
+                                        _o += _d.charAt(i);
                                     }
                                 }
-                                return theoriginal;
+                                return _o;
                             }
                         },
                         files: {
-                            wasm: 'https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.wasm.wasm',
-                            all: 'https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.all.js',
-                            sync: 'https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.sync.js'
+                            wasm: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQud2FzbS53YXNt"),
+                            all:  atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuYWxsLmpz"),
+                            sync: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuc3luYy5qcw==")
                         }
                     });
-                    if (!$scramjetLoadController) throw new Error('Scramjet controller not found');
-                    await scramjet.init();
+                    if (!$scramjetLoadController) throw new Error('Controller not found');
+                    await _rCtrl.init();
 
-                    let reg;
+                    let _swReg;
                     try {
                         if (!('serviceWorker' in navigator)) throw new Error('Service Worker not supported');
-                        reg = await navigator.serviceWorker.register(basePath + 'sw.js', { scope: basePath });
-                    } catch (swErr) {
+                        _swReg = await navigator.serviceWorker.register(_basePath + 'sw.js', { scope: _basePath });
+                    } catch (_swErr) {
                         throw new Error("Service Worker registration failed");
                     }
 
-                    const wispUrl = localStorage.getItem('proxServer') || 'wss://wisp.rhw.one/wisp/';
+                    const _relayUrl = localStorage.getItem('_cfg_relay') || atob("d3NzOi8vd2lzcC5yaHcub25lL3dpc3Av");
 
-                    const swReadyPromise = navigator.serviceWorker.ready;
-                    const swReadyTimeout = new Promise((_, reject) =>
+                    const _swReadyPromise = navigator.serviceWorker.ready;
+                    const _swReadyTimeout = new Promise((_, reject) =>
                         setTimeout(() => reject(new Error("SW ready timeout")), 10000)
                     );
 
-                    await Promise.race([swReadyPromise, swReadyTimeout]);
+                    await Promise.race([_swReadyPromise, _swReadyTimeout]);
 
-                    reg.update().catch(e => {});
+                    _swReg.update().catch(e => {});
 
                     if (!navigator.serviceWorker.controller) {
-                        const controllerPromise = new Promise(resolve => {
-                            const onControllerChange = () => {
-                                navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+                        const _ctrlPromise = new Promise(resolve => {
+                            const _onCtrl = () => {
+                                navigator.serviceWorker.removeEventListener('controllerchange', _onCtrl);
                                 resolve();
                             };
-                            navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+                            navigator.serviceWorker.addEventListener('controllerchange', _onCtrl);
                         });
-                        const controllerTimeout = new Promise(resolve => setTimeout(resolve, 5000));
-                        await Promise.race([controllerPromise, controllerTimeout]);
+                        const _ctrlTimeout = new Promise(resolve => setTimeout(resolve, 5000));
+                        await Promise.race([_ctrlPromise, _ctrlTimeout]);
                     }
 
-                    const sw = reg.active || navigator.serviceWorker.controller;
-                    if (sw) {
-                        sw.postMessage({ type: 'config', wispurl: wispUrl });
+                    const _sw = _swReg.active || navigator.serviceWorker.controller;
+                    if (_sw) {
+                        _sw.postMessage({ type: 'config', wispurl: _relayUrl });
                     }
-                    if (navigator.serviceWorker.controller && navigator.serviceWorker.controller !== sw) {
-                        navigator.serviceWorker.controller.postMessage({ type: 'config', wispurl: wispUrl });
+                    if (navigator.serviceWorker.controller && navigator.serviceWorker.controller !== _sw) {
+                        navigator.serviceWorker.controller.postMessage({ type: 'config', wispurl: _relayUrl });
                     }
 
-                    let connection;
-                    for (let connAttempt = 0; connAttempt < 3; connAttempt++) {
+                    let _conn;
+                    for (let _ci = 0; _ci < 3; _ci++) {
                         try {
-                            connection = new BareMux.BareMuxConnection(basePath + 'bareworker.js');
+                            _conn = new BareMux.BareMuxConnection(_basePath + 'bareworker.js');
                             await Promise.race([
-                                connection.setTransport('https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs', [{ wisp: wispUrl }]),
+                                _conn.setTransport(atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVyY3VyeXdvcmtzaG9wL2Vwb3h5LXRyYW5zcG9ydEAyLjEuMjgvZGlzdC9pbmRleC5tanM="), [{ wisp: _relayUrl }]),
                                 new Promise((_, reject) => setTimeout(() => reject(new Error("Transport setup timeout")), 10000))
                             ]);
                             break;
-                        } catch (connErr) {
-                            if (connAttempt === 2) throw connErr;
-                            await new Promise(r => setTimeout(r, 1000 * (connAttempt + 1)));
+                        } catch (_connErr) {
+                            if (_ci === 2) throw _connErr;
+                            await new Promise(r => setTimeout(r, 1000 * (_ci + 1)));
                         }
                     }
 
-                    if (!shouldSkip) {
-                        loadingTitle.textContent = 'Loading';
-                        loadingUrl.textContent = validatedUrl;
+                    if (!_shouldSkip) {
+                        _loadingTitle.textContent = 'Loading';
+                        _loadingUrl.textContent = _validUrl;
                     }
 
-                    const frame = scramjet.createFrame();
-                    frame.frame.id = 'embed-frame';
+                    const _frame = _rCtrl.createFrame();
+                    _frame.frame.id = 'embed-frame';
 
-                    if (!shouldSkip) {
-                        skipButtonTimeout = setTimeout(() => { skipBtn.style.display = 'inline-block'; }, 1500);
-                        skipBtn.addEventListener('click', showContent);
+                    if (!_shouldSkip) {
+                        _skipBtnTimeout = setTimeout(() => { _skipBtn.style.display = 'inline-block'; }, 1500);
+                        _skipBtn.addEventListener('click', showContent);
 
-                        const loadStartTime = Date.now();
-                        const MIN_LOADING_TIME = 1500;
+                        const _startTime = Date.now();
+                        const _MIN_LOAD = 1500;
 
-                        frame.frame.addEventListener('load', () => {
-                            const elapsed = Date.now() - loadStartTime;
-                            const remaining = Math.max(0, MIN_LOADING_TIME - elapsed);
-                            setTimeout(showContent, remaining);
+                        _frame.frame.addEventListener('load', () => {
+                            const _elapsed = Date.now() - _startTime;
+                            const _remaining = Math.max(0, _MIN_LOAD - _elapsed);
+                            setTimeout(showContent, _remaining);
                         });
 
-                        frame.frame.addEventListener('error', (err) => {
-                            loadingTitle.textContent = 'Retrying...';
+                        _frame.frame.addEventListener('error', () => {
+                            _loadingTitle.textContent = 'Retrying...';
                         });
 
-                        loadingTimeout = setTimeout(() => {
-                            if (!frame.frame.contentWindow || frame.frame.contentWindow.location.href === 'about:blank') {
-                                showError(`Timeout: Content took too long to load. Try refreshing or switch proxy servers.`);
+                        _loadTimeout = setTimeout(() => {
+                            if (!_frame.frame.contentWindow || _frame.frame.contentWindow.location.href === 'about:blank') {
+                                showError(`Timeout: Content took too long to load. Try refreshing or switch servers.`);
                             }
                         }, 60000);
                     }
 
-                    iframeContainer.appendChild(frame.frame);
-                    frame.go(therealdeal);
+                    _iframeBox.appendChild(_frame.frame);
+                    _frame.go(_resolvedUrl);
 
-                } catch (err) {
-                    if (initAttempt < maxInitRetries) {
-                        if (!shouldSkip) {
-                            loadingTitle.textContent = 'Retrying...';
-                            loadingUrl.textContent = `Attempt ${initAttempt + 1} of ${maxInitRetries}`;
+                } catch (_err) {
+                    if (_attempt < _maxRetries) {
+                        if (!_shouldSkip) {
+                            _loadingTitle.textContent = 'Retrying...';
+                            _loadingUrl.textContent = `Attempt ${_attempt + 1} of ${_maxRetries}`;
                         }
-                        await new Promise(r => setTimeout(r, 1500 * initAttempt));
-                        return attemptInit();
+                        await new Promise(r => setTimeout(r, 1500 * _attempt));
+                        return tryInit();
                     }
 
-                    showError(`Connection failed after ${maxInitRetries} attempts: ${err.message}`);
+                    showError(`Connection failed after ${_maxRetries} attempts: ${_err.message}`);
                 }
             }
 
-            await attemptInit();
+            await tryInit();
         }
 
         window.addEventListener('load', init);

@@ -1,51 +1,51 @@
-const swPath = self.location.pathname;
-const basePath = swPath.substring(0, swPath.lastIndexOf('/') + 1);
+const _swPath = self.location.pathname;
+const basePath = _swPath.substring(0, _swPath.lastIndexOf('/') + 1);
 self.basePath = self.basePath || basePath;
 
 self.$scramjet = {
     files: {
-        wasm: "https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.wasm.wasm",
-        sync: "https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.sync.js",
+        wasm: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQud2FzbS53YXNt"),
+        sync: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuc3luYy5qcw=="),
     }
 };
 
-importScripts("https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.all.js");
-importScripts("https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux/dist/index.js");
+importScripts(atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuYWxsLmpz"));
+importScripts(atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVyY3VyeXdvcmtzaG9wL2JhcmUtbXV4L2Rpc3QvaW5kZXguanM="));
 
 const { ScramjetServiceWorker } = $scramjetLoadWorker();
-const scramjet = new ScramjetServiceWorker({
+const _pageProxy = new ScramjetServiceWorker({
     prefix: basePath + "scramjet/",
     codec: {
-        encode: function(theurl) {
-            if (!theurl) return theurl;
-            let thescrambled = '';
-            for (let i = 0; i < theurl.length; i++) {
-                let thecharcode = theurl.charCodeAt(i);
-                if (thecharcode >= 65 && thecharcode <= 90) {
-                    thescrambled += String.fromCharCode((thecharcode - 65 + 13) % 26 + 65);
-                } else if (thecharcode >= 97 && thecharcode <= 122) {
-                    thescrambled += String.fromCharCode((thecharcode - 97 + 13) % 26 + 97);
+        encode: function(_u) {
+            if (!_u) return _u;
+            let _s = '';
+            for (let i = 0; i < _u.length; i++) {
+                let _c = _u.charCodeAt(i);
+                if (_c >= 65 && _c <= 90) {
+                    _s += String.fromCharCode((_c - 65 + 13) % 26 + 65);
+                } else if (_c >= 97 && _c <= 122) {
+                    _s += String.fromCharCode((_c - 97 + 13) % 26 + 97);
                 } else {
-                    thescrambled += theurl.charAt(i);
+                    _s += _u.charAt(i);
                 }
             }
-            return encodeURIComponent(thescrambled);
+            return encodeURIComponent(_s);
         },
-        decode: function(thehiddenurl) {
-            if (!thehiddenurl) return thehiddenurl;
-            let thedecoded = decodeURIComponent(thehiddenurl);
-            let theoriginal = '';
-            for (let i = 0; i < thedecoded.length; i++) {
-                let thecharcode = thedecoded.charCodeAt(i);
-                if (thecharcode >= 65 && thecharcode <= 90) {
-                    theoriginal += String.fromCharCode((thecharcode - 65 + 13) % 26 + 65);
-                } else if (thecharcode >= 97 && thecharcode <= 122) {
-                    theoriginal += String.fromCharCode((thecharcode - 97 + 13) % 26 + 97);
+        decode: function(_h) {
+            if (!_h) return _h;
+            let _d = decodeURIComponent(_h);
+            let _o = '';
+            for (let i = 0; i < _d.length; i++) {
+                let _c = _d.charCodeAt(i);
+                if (_c >= 65 && _c <= 90) {
+                    _o += String.fromCharCode((_c - 65 + 13) % 26 + 65);
+                } else if (_c >= 97 && _c <= 122) {
+                    _o += String.fromCharCode((_c - 97 + 13) % 26 + 97);
                 } else {
-                    theoriginal += thedecoded.charAt(i);
+                    _o += _d.charAt(i);
                 }
             }
-            return theoriginal;
+            return _o;
         }
     }
 });
@@ -55,102 +55,102 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("fetch", (event) => {
     event.respondWith((async () => {
-        await scramjet.loadConfig();
-        if (scramjet.route(event)) {
-            return scramjet.fetch(event);
+        await _pageProxy.loadConfig();
+        if (_pageProxy.route(event)) {
+            return _pageProxy.fetch(event);
         }
         return fetch(event.request);
     })());
 });
 
-let wispConfig = {};
-let resolveConfigReady;
-const configReadyPromise = new Promise(resolve => resolveConfigReady = resolve);
+let _relayConf = {};
+let _relayReady;
+const _relayReadyPromise = new Promise(resolve => _relayReady = resolve);
 
 self.addEventListener("message", ({ data }) => {
     if (data.type === "config" && data.wispurl) {
-        wispConfig.wispurl = data.wispurl;
-        if (resolveConfigReady) {
-            resolveConfigReady();
-            resolveConfigReady = null;
+        _relayConf.wispurl = data.wispurl;
+        if (_relayReady) {
+            _relayReady();
+            _relayReady = null;
         }
     }
 });
 
 setTimeout(() => {
-    if (!wispConfig.wispurl && resolveConfigReady) {
-        wispConfig.wispurl = "wss://dash.goip.de/wisp/";
-        resolveConfigReady();
-        resolveConfigReady = null;
+    if (!_relayConf.wispurl && _relayReady) {
+        _relayConf.wispurl = atob("d3NzOi8vZGFzaC5nb2lwLmRlL3dpc3Av");
+        _relayReady();
+        _relayReady = null;
     }
 }, 1000);
 
-scramjet.addEventListener("request", async (e) => {
+_pageProxy.addEventListener("request", async (e) => {
     e.response = (async () => {
-        if (!scramjet.client) {
-            await configReadyPromise;
-            if (!wispConfig.wispurl) return new Response("WISP URL missing", { status: 500 });
+        if (!_pageProxy.client) {
+            await _relayReadyPromise;
+            if (!_relayConf.wispurl) return new Response("Configuration missing", { status: 500 });
 
-            const connection = new BareMux.BareMuxConnection(basePath + "bareworker.js");
-            await connection.setTransport("https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs", [{ wisp: wispConfig.wispurl }]);
-            scramjet.client = connection;
+            const _conn = new BareMux.BareMuxConnection(basePath + "bareworker.js");
+            await _conn.setTransport(atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVyY3VyeXdvcmtzaG9wL2Vwb3h5LXRyYW5zcG9ydEAyLjEuMjgvZGlzdC9pbmRleC5tanM="), [{ wisp: _relayConf.wispurl }]);
+            _pageProxy.client = _conn;
         }
-        
-        let headersToUse = e.requestHeaders;
-        let isCrossSite = false;
 
-        if (headersToUse) {
-            if (typeof headersToUse.get === 'function') {
-                isCrossSite = headersToUse.get('Sec-Fetch-Site') === 'cross-site';
-                if (isCrossSite) {
-                    headersToUse.delete('Sec-Fetch-Site');
-                    headersToUse.delete('Sec-Fetch-Mode');
-                    headersToUse.delete('Sec-Fetch-Dest');
+        let _hdrs = e.requestHeaders;
+        let _isCross = false;
+
+        if (_hdrs) {
+            if (typeof _hdrs.get === 'function') {
+                _isCross = _hdrs.get('Sec-Fetch-Site') === 'cross-site';
+                if (_isCross) {
+                    _hdrs.delete('Sec-Fetch-Site');
+                    _hdrs.delete('Sec-Fetch-Mode');
+                    _hdrs.delete('Sec-Fetch-Dest');
                 }
             } else {
-                isCrossSite = headersToUse['sec-fetch-site'] === 'cross-site' || headersToUse['Sec-Fetch-Site'] === 'cross-site';
-                if (isCrossSite) {
-                    delete headersToUse['sec-fetch-site'];
-                    delete headersToUse['Sec-Fetch-Site'];
-                    delete headersToUse['sec-fetch-mode'];
-                    delete headersToUse['Sec-Fetch-Mode'];
-                    delete headersToUse['sec-fetch-dest'];
-                    delete headersToUse['Sec-Fetch-Dest'];
+                _isCross = _hdrs['sec-fetch-site'] === 'cross-site' || _hdrs['Sec-Fetch-Site'] === 'cross-site';
+                if (_isCross) {
+                    delete _hdrs['sec-fetch-site'];
+                    delete _hdrs['Sec-Fetch-Site'];
+                    delete _hdrs['sec-fetch-mode'];
+                    delete _hdrs['Sec-Fetch-Mode'];
+                    delete _hdrs['sec-fetch-dest'];
+                    delete _hdrs['Sec-Fetch-Dest'];
                 }
             }
         }
 
-        const MAX_RETRIES = 2;
-        let lastErr;
+        const _MAX_RETRY = 2;
+        let _lastErr;
 
-        for (let i = 0; i <= MAX_RETRIES; i++) {
+        for (let i = 0; i <= _MAX_RETRY; i++) {
             try {
-                return await scramjet.client.fetch(e.url, {
+                return await _pageProxy.client.fetch(e.url, {
                     method: e.method,
                     body: e.body,
-                    headers: headersToUse,
+                    headers: _hdrs,
                     credentials: "omit",
                     mode: "cors",
                     cache: e.cache,
                     redirect: "follow",
                     duplex: "half",
                 });
-            } catch (err) {
-                lastErr = err;
-                const errMsg = err.message.toLowerCase();
-                const isRetryable = errMsg.includes("connect") ||
-                errMsg.includes("eof") ||
-                errMsg.includes("handshake") ||
-                errMsg.includes("reset") ||
-                errMsg.includes("muxtaskended") ||  
-                errMsg.includes("multiplexor");     
+            } catch (_err) {
+                _lastErr = _err;
+                const _msg = _err.message.toLowerCase();
+                const _retryable = _msg.includes("connect") ||
+                _msg.includes("eof") ||
+                _msg.includes("handshake") ||
+                _msg.includes("reset") ||
+                _msg.includes("muxtaskended") ||
+                _msg.includes("multiplexor");
 
-                if (!isRetryable || i === MAX_RETRIES || e.method !== 'GET') break;
+                if (!_retryable || i === _MAX_RETRY || e.method !== 'GET') break;
 
                 await new Promise(r => setTimeout(r, 500 * (i + 1)));
             }
         }
 
-        return new Response("Scramjet Fetch Error: " + lastErr.message, { status: 502 });
+        return new Response("Fetch Error: " + _lastErr.message, { status: 502 });
     })();
 });

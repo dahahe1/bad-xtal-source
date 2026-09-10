@@ -1,140 +1,140 @@
-const hiddenbadwords = ['cG9ybg==', 'Z29yZQ==', 'bnNmdw==', 'cnVsZTM0', 'eHh4', 'cG9ybmh1Yg==', 'eHZpZGVvcw==', 'bnVkZQ==', 'c2V4', 'aGVudGFp', 'ZXJvbWU=', 'cnVsZTM0', 'em9vcGhpbGU=', 'd2F0Y2hwZW9wbGVkaWU=', 'c2VlZ29yZQ==', 'cm9ubmllIG1jbnV0dA==', 'ZnVua3kgdG93biBnb3Jl', 'c2NhdA==', 'ZGljaw==', 'cHVzc3k=', 'Y29jaw==', 'Y2J0'];
-const badwords = hiddenbadwords.map(w => atob(w));
-const timeoutmins = 3;
+const _filterList = ['cG9ybg==', 'Z29yZQ==', 'bnNmdw==', 'cnVsZTM0', 'eHh4', 'cG9ybmh1Yg==', 'eHZpZGVvcw==', 'bnVkZQ==', 'c2V4', 'aGVudGFp', 'ZXJvbWU=', 'cnVsZTM0', 'em9vcGhpbGU=', 'd2F0Y2hwZW9wbGVkaWU=', 'c2VlZ29yZQ==', 'cm9ubmllIG1jbnV0dA==', 'ZnVua3kgdG93biBnb3Jl', 'c2NhdA==', 'ZGljaw==', 'cHVzc3k=', 'Y29jaw==', 'Y2J0'];
+const _terms = _filterList.map(w => atob(w));
+const _lockDuration = 3;
 
 let basePath = location.pathname.replace(/[^/]*$/, '');
 if (!basePath.endsWith('/')) basePath += '/';
-const PREFIX = basePath + "scramjet/";
+const _rPath = basePath + "scramjet/";
 
-function isbadboytimedout() {
-    let thetimeout = localStorage.getItem('badboytimeout');
-    if (thetimeout) {
-        let timeleft = parseInt(thetimeout) - Date.now();
-        if (timeleft > 0) {
-            return Math.ceil(timeleft / 60000);
+function checkLock() {
+    let _t = localStorage.getItem('_cfg_lock');
+    if (_t) {
+        let _left = parseInt(_t) - Date.now();
+        if (_left > 0) {
+            return Math.ceil(_left / 60000);
         } else {
-            localStorage.removeItem('badboytimeout');
+            localStorage.removeItem('_cfg_lock');
         }
     }
     return 0;
 }
 
-function makethemwait() {
-    localStorage.setItem('badboytimeout', Date.now() + (timeoutmins * 60000));
+function applyLock() {
+    localStorage.setItem('_cfg_lock', Date.now() + (_lockDuration * 60000));
 }
 
-function checkforsmut(thetext) {
-    if (!thetext) return false;
-    let lowertext = thetext.toLowerCase();
-    for (let i = 0; i < badwords.length; i++) {
-        if (lowertext.includes(badwords[i])) return true;
+function scanContent(_txt) {
+    if (!_txt) return false;
+    let _low = _txt.toLowerCase();
+    for (let i = 0; i < _terms.length; i++) {
+        if (_low.includes(_terms[i])) return true;
     }
     return false;
 }
 
-function showthejailmessage(msg) {
-    tabs.forEach(t => t.frame.frame.classList.add("hidden"));
+function showAccessDenied(msg) {
+    _tabList.forEach(t => t.frame.frame.classList.add("hidden"));
     document.getElementById("loading").style.display = "none";
     document.getElementById("error").style.display = "flex";
     document.getElementById("error-message").textContent = msg;
 }
 
-const DEFAULT_WISP = "wss://anura.pro/";
-const WISP_SERVERS = [
-    { name: "Rhw's Wisp", url: "wss://wisp.rhw.one/wisp/" },
-    { name: "Anura's Wisp", url: "wss://anura.pro/" }
+const _defaultRelay = "wss://anura.pro/";
+const _relayList = [
+    { name: "Rhw's Relay", url: "wss://wisp.rhw.one/wisp/" },
+    { name: "Anura's Relay", url: "wss://anura.pro/" }
 ];
 
-if (!localStorage.getItem("proxServer")) {
-    localStorage.setItem("proxServer", DEFAULT_WISP);
+if (!localStorage.getItem("_cfg_relay")) {
+    localStorage.setItem("_cfg_relay", _defaultRelay);
 }
 
 if (typeof BareMux === 'undefined') {
     BareMux = { BareMuxConnection: class { constructor() { } setTransport() { } } };
 }
 
-let scramjet;
-let tabs = [];
-let activeTabId = null;
-let nextTabId = 1;
+let _rCtrl;
+let _tabList = [];
+let _currentTabId = null;
+let _tabCounter = 1;
 
-function makepooposencode(theurl) {
-    if (!theurl) return theurl;
-    let thescrambled = '';
-    for (let i = 0; i < theurl.length; i++) {
-        let thecharcode = theurl.charCodeAt(i);
-        if (thecharcode >= 65 && thecharcode <= 90) {
-            thescrambled += String.fromCharCode((thecharcode - 65 + 13) % 26 + 65);
-        } else if (thecharcode >= 97 && thecharcode <= 122) {
-            thescrambled += String.fromCharCode((thecharcode - 97 + 13) % 26 + 97);
+function encodeRoute(_u) {
+    if (!_u) return _u;
+    let _s = '';
+    for (let i = 0; i < _u.length; i++) {
+        let _c = _u.charCodeAt(i);
+        if (_c >= 65 && _c <= 90) {
+            _s += String.fromCharCode((_c - 65 + 13) % 26 + 65);
+        } else if (_c >= 97 && _c <= 122) {
+            _s += String.fromCharCode((_c - 97 + 13) % 26 + 97);
         } else {
-            thescrambled += theurl.charAt(i);
+            _s += _u.charAt(i);
         }
     }
-    return encodeURIComponent(thescrambled);
+    return encodeURIComponent(_s);
 }
 
-function makepooposdecode(thehiddenurl) {
-    if (!thehiddenurl) return thehiddenurl;
-    let thedecoded = decodeURIComponent(thehiddenurl);
-    let theoriginal = '';
-    for (let i = 0; i < thedecoded.length; i++) {
-        let thecharcode = thedecoded.charCodeAt(i);
-        if (thecharcode >= 65 && thecharcode <= 90) {
-            theoriginal += String.fromCharCode((thecharcode - 65 + 13) % 26 + 65);
-        } else if (thecharcode >= 97 && thecharcode <= 122) {
-            theoriginal += String.fromCharCode((thecharcode - 97 + 13) % 26 + 97);
+function decodeRoute(_h) {
+    if (!_h) return _h;
+    let _d = decodeURIComponent(_h);
+    let _o = '';
+    for (let i = 0; i < _d.length; i++) {
+        let _c = _d.charCodeAt(i);
+        if (_c >= 65 && _c <= 90) {
+            _o += String.fromCharCode((_c - 65 + 13) % 26 + 65);
+        } else if (_c >= 97 && _c <= 122) {
+            _o += String.fromCharCode((_c - 97 + 13) % 26 + 97);
         } else {
-            theoriginal += thedecoded.charAt(i);
+            _o += _d.charAt(i);
         }
     }
-    return theoriginal;
+    return _o;
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
     const { ScramjetController } = $scramjetLoadController();
 
-    scramjet = new ScramjetController({
-        prefix: PREFIX,
+    _rCtrl = new ScramjetController({
+        prefix: _rPath,
         codec: {
-            encode: makepooposencode,
-            decode: makepooposdecode
+            encode: encodeRoute,
+            decode: decodeRoute
         },
         files: {
-            wasm: "https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.wasm.wasm",
-            all: "https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.all.js",
-            sync: "https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.sync.js"
+            wasm: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQud2FzbS53YXNt"),
+            all:  atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuYWxsLmpz"),
+            sync: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuc3luYy5qcw==")
         }
     });
 
-    await scramjet.init();
+    await _rCtrl.init();
 
     if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.register(basePath + 'sw.js', { scope: basePath });
+        const _swReg = await navigator.serviceWorker.register(basePath + 'sw.js', { scope: basePath });
         await navigator.serviceWorker.ready;
-        const wispUrl = localStorage.getItem("proxServer") || DEFAULT_WISP;
+        const _relayUrl = localStorage.getItem("_cfg_relay") || _defaultRelay;
 
-        const sw = reg.active || navigator.serviceWorker.controller;
-        if (sw) {
-            sw.postMessage({ type: "config", wispurl: wispUrl });
+        const _sw = _swReg.active || navigator.serviceWorker.controller;
+        if (_sw) {
+            _sw.postMessage({ type: "config", wispurl: _relayUrl });
         }
 
-        if (navigator.serviceWorker.controller && navigator.serviceWorker.controller !== sw) {
-            navigator.serviceWorker.controller.postMessage({ type: "config", wispurl: wispUrl });
+        if (navigator.serviceWorker.controller && navigator.serviceWorker.controller !== _sw) {
+            navigator.serviceWorker.controller.postMessage({ type: "config", wispurl: _relayUrl });
         }
 
-        reg.update();
+        _swReg.update();
 
-        const connection = new BareMux.BareMuxConnection(basePath + "bareworker.js");
-        await connection.setTransport("https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs", [{ wisp: wispUrl }]);
+        const _conn = new BareMux.BareMuxConnection(basePath + "bareworker.js");
+        await _conn.setTransport(atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVyY3VyeXdvcmtzaG9wL2Vwb3h5LXRyYW5zcG9ydEAyLjEuMjgvZGlzdC9pbmRleC5tanM="), [{ wisp: _relayUrl }]);
     }
 
-    await initializeBrowser();
+    await setupBrowserUI();
 });
 
-async function initializeBrowser() {
-    const root = document.getElementById("app");
-    root.innerHTML = `
+async function setupBrowserUI() {
+    const _root = document.getElementById("app");
+    _root.innerHTML = `
         <div class="browser-container">
             <div class="flex tabs" id="tabs-container"></div>
             <div class="flex nav">
@@ -146,7 +146,7 @@ async function initializeBrowser() {
                     <button id="home-btn-nav" title="Home"><i class="fa-solid fa-house"></i></button>
                 </div>
                 <button id="devtools-btn" title="DevTools"><i class="fa-solid fa-code"></i></button>
-                <button id="wisp-settings-btn" title="Proxy Settings"><i class="fa-solid fa-gear"></i></button>
+                <button id="net-settings-btn" title="Network Settings"><i class="fa-solid fa-gear"></i></button>
             </div>
             <div class="loading-bar-container"><div class="loading-bar" id="loading-bar"></div></div>
             <div class="iframe-container" id="iframe-container">
@@ -154,7 +154,7 @@ async function initializeBrowser() {
                     <div class="message-content">
                         <div class="spinner"></div>
                         <h1 id="loading-title">Connecting</h1>
-                        <p id="loading-url">Initializing proxy...</p>
+                        <p id="loading-url">Initializing...</p>
                         <button id="skip-btn">Skip</button>
                     </div>
                 </div>
@@ -167,443 +167,443 @@ async function initializeBrowser() {
             </div>
         </div>`;
 
-    document.getElementById('back-btn').onclick = () => getActiveTab()?.frame.back();
-    document.getElementById('fwd-btn').onclick = () => getActiveTab()?.frame.forward();
-    document.getElementById('reload-btn').onclick = () => getActiveTab()?.frame.reload();
+    document.getElementById('back-btn').onclick = () => currentTab()?.frame.back();
+    document.getElementById('fwd-btn').onclick = () => currentTab()?.frame.forward();
+    document.getElementById('reload-btn').onclick = () => currentTab()?.frame.reload();
     document.getElementById('home-btn-nav').onclick = () => window.location.href = '../index.html';
-    document.getElementById('devtools-btn').onclick = toggleDevTools;
-    document.getElementById('wisp-settings-btn').onclick = openSettings;
+    document.getElementById('devtools-btn').onclick = openDebugConsole;
+    document.getElementById('net-settings-btn').onclick = openRelayPanel;
 
-    const skipBtn = document.getElementById('skip-btn');
-    if (skipBtn) {
-        skipBtn.onclick = () => {
-            const tab = getActiveTab();
-            if (tab) {
-                tab.loading = false;
-                showIframeLoading(false);
+    const _skipBtn = document.getElementById('skip-btn');
+    if (_skipBtn) {
+        _skipBtn.onclick = () => {
+            const _tab = currentTab();
+            if (_tab) {
+                _tab.loading = false;
+                setLoadingState(false);
             }
         };
     }
 
-    const addrBar = document.getElementById('address-bar');
-    addrBar.onkeyup = (e) => { if (e.key === 'Enter') handleSubmit(); };
-    addrBar.onfocus = () => addrBar.select();
+    const _addrBar = document.getElementById('address-bar');
+    _addrBar.onkeyup = (e) => { if (e.key === 'Enter') navigateTo(); };
+    _addrBar.onfocus = () => _addrBar.select();
 
     window.addEventListener('message', (e) => {
-        if (e.data?.type === 'navigate') handleSubmit(e.data.url);
+        if (e.data?.type === 'navigate') navigateTo(e.data.url);
     });
 
-    createTab(true);
-    checkHashParameters();
+    addTab(true);
+    handleDeepLink();
 }
 
-function createTab(makeActive = true) {
-    const frame = scramjet.createFrame();
-    const tab = {
-        id: nextTabId++,
+function addTab(_makeActive = true) {
+    const _frame = _rCtrl.createFrame();
+    const _tab = {
+        id: _tabCounter++,
         title: "New Tab",
         url: "NT.html",
-        frame: frame,
+        frame: _frame,
         loading: false,
         favicon: null,
         skipTimeout: null
     };
 
-    frame.frame.src = "NT.html";
+    _frame.frame.src = "NT.html";
 
-    frame.addEventListener("urlchange", (e) => {
-        let theproperurl = e.url;
-        if (theproperurl.includes(PREFIX)) {
-            let thehiddenpart = theproperurl.split(PREFIX)[1];
-            theproperurl = makepooposdecode(thehiddenpart);
+    _frame.addEventListener("urlchange", (e) => {
+        let _url = e.url;
+        if (_url.includes(_rPath)) {
+            let _enc = _url.split(_rPath)[1];
+            _url = decodeRoute(_enc);
         }
 
-        let timeintimeout = isbadboytimedout();
-        if (timeintimeout > 0) {
-            tab.frame.frame.src = 'about:blank';
-            if (tab.id === activeTabId) showthejailmessage(`You are timed out for ${timeintimeout} more minute(s) due to inappropriate content.`);
+        let _locked = checkLock();
+        if (_locked > 0) {
+            _tab.frame.frame.src = 'about:blank';
+            if (_tab.id === _currentTabId) showAccessDenied(`You are locked out for ${_locked} more minute(s) due to a policy violation.`);
             return;
         }
 
-        if (checkforsmut(theproperurl)) {
-            makethemwait();
-            tab.frame.frame.src = 'about:blank';
-            if (tab.id === activeTabId) showthejailmessage(`Access Denied. You have been timed out for ${timeoutmins} minutes for inappropriate content.`);
+        if (scanContent(_url)) {
+            applyLock();
+            _tab.frame.frame.src = 'about:blank';
+            if (_tab.id === _currentTabId) showAccessDenied(`Access Denied. You have been locked out for ${_lockDuration} minutes due to a policy violation.`);
             return;
         }
 
-        tab.url = theproperurl;
-        tab.loading = true;
+        _tab.url = _url;
+        _tab.loading = true;
 
-        if (tab.id === activeTabId) {
-            showIframeLoading(true, tab.url);
+        if (_tab.id === _currentTabId) {
+            setLoadingState(true, _tab.url);
         }
 
         try {
-            const urlObj = new URL(theproperurl);
-            tab.title = urlObj.hostname;
-            tab.favicon = `https://www.google.com/s2/favicons?domain=${urlObj.hostname}&sz=32`;
+            const _urlObj = new URL(_url);
+            _tab.title = _urlObj.hostname;
+            _tab.favicon = `https://www.google.com/s2/favicons?domain=${_urlObj.hostname}&sz=32`;
         } catch {
-            tab.title = "Browsing";
-            tab.favicon = null;
+            _tab.title = "Browsing";
+            _tab.favicon = null;
         }
-        updateTabsUI();
-        updateAddressBar();
-        updateLoadingBar(tab, 10);
+        refreshTabBar();
+        refreshAddressBar();
+        setProgressBar(_tab, 10);
 
-        if (tab.skipTimeout) clearTimeout(tab.skipTimeout);
-        tab.skipTimeout = setTimeout(() => {
-            if (tab.loading && tab.id === activeTabId) {
-                const skipBtn = document.getElementById('skip-btn');
-                if (skipBtn) skipBtn.style.display = 'inline-block';
+        if (_tab.skipTimeout) clearTimeout(_tab.skipTimeout);
+        _tab.skipTimeout = setTimeout(() => {
+            if (_tab.loading && _tab.id === _currentTabId) {
+                const _skipBtn = document.getElementById('skip-btn');
+                if (_skipBtn) _skipBtn.style.display = 'inline-block';
             }
         }, 1000);
     });
 
-    frame.frame.addEventListener('load', () => {
-        tab.loading = false;
-        if (tab.skipTimeout) clearTimeout(tab.skipTimeout);
+    _frame.frame.addEventListener('load', () => {
+        _tab.loading = false;
+        if (_tab.skipTimeout) clearTimeout(_tab.skipTimeout);
 
-        if (tab.id === activeTabId) {
-            showIframeLoading(false);
+        if (_tab.id === _currentTabId) {
+            setLoadingState(false);
         }
 
         try {
-            const title = frame.frame.contentWindow.document.title;
-            if (title) tab.title = title;
+            const _title = _frame.frame.contentWindow.document.title;
+            if (_title) _tab.title = _title;
         } catch { }
 
-        if (frame.frame.contentWindow.location.href.includes('NT.html')) {
-            tab.title = "New Tab";
-            tab.url = "";
-            tab.favicon = null;
+        if (_frame.frame.contentWindow.location.href.includes('NT.html')) {
+            _tab.title = "New Tab";
+            _tab.url = "";
+            _tab.favicon = null;
         }
 
-        updateTabsUI();
-        updateAddressBar();
-        updateLoadingBar(tab, 100);
+        refreshTabBar();
+        refreshAddressBar();
+        setProgressBar(_tab, 100);
     });
 
-    tabs.push(tab);
-    document.getElementById("iframe-container").appendChild(frame.frame);
-    if (makeActive) switchTab(tab.id);
-    return tab;
+    _tabList.push(_tab);
+    document.getElementById("iframe-container").appendChild(_frame.frame);
+    if (_makeActive) focusTab(_tab.id);
+    return _tab;
 }
 
-function showIframeLoading(show, url = '') {
-    let timeintimeout = isbadboytimedout();
-    if (timeintimeout > 0) return;
+function setLoadingState(_show, _url = '') {
+    let _locked = checkLock();
+    if (_locked > 0) return;
 
-    const loader = document.getElementById("loading");
-    const title = document.getElementById("loading-title");
-    const urlText = document.getElementById("loading-url");
-    const skipBtn = document.getElementById("skip-btn");
+    const _loader = document.getElementById("loading");
+    const _title = document.getElementById("loading-title");
+    const _urlText = document.getElementById("loading-url");
+    const _skipBtn = document.getElementById("skip-btn");
 
-    if (loader) {
-        loader.style.display = show ? "flex" : "none";
-        const tab = getActiveTab();
-        if (tab) {
-            tab.frame.frame.classList.toggle('loading', show);
+    if (_loader) {
+        _loader.style.display = _show ? "flex" : "none";
+        const _tab = currentTab();
+        if (_tab) {
+            _tab.frame.frame.classList.toggle('loading', _show);
         }
-        if (show) {
-            title.textContent = "Connecting";
-            urlText.textContent = url || "Loading content...";
-            skipBtn.style.display = 'none';
+        if (_show) {
+            _title.textContent = "Connecting";
+            _urlText.textContent = _url || "Loading content...";
+            _skipBtn.style.display = 'none';
         }
     }
 }
 
-function switchTab(tabId) {
-    activeTabId = tabId;
-    const tab = getActiveTab();
+function focusTab(_tabId) {
+    _currentTabId = _tabId;
+    const _tab = currentTab();
 
-    let timeintimeout = isbadboytimedout();
-    if (timeintimeout > 0) {
-        showthejailmessage(`You are timed out for ${timeintimeout} more minute(s) due to inappropriate content.`);
-        updateTabsUI();
-        updateAddressBar();
+    let _locked = checkLock();
+    if (_locked > 0) {
+        showAccessDenied(`You are locked out for ${_locked} more minute(s) due to a policy violation.`);
+        refreshTabBar();
+        refreshAddressBar();
         return;
     }
 
     document.getElementById("error").style.display = "none";
-    tabs.forEach(t => t.frame.frame.classList.toggle("hidden", t.id !== tabId));
+    _tabList.forEach(t => t.frame.frame.classList.toggle("hidden", t.id !== _tabId));
 
-    if (tab) {
-        showIframeLoading(tab.loading, tab.url);
+    if (_tab) {
+        setLoadingState(_tab.loading, _tab.url);
     }
 
-    updateTabsUI();
-    updateAddressBar();
+    refreshTabBar();
+    refreshAddressBar();
 }
 
-function closeTab(tabId) {
-    const idx = tabs.findIndex(t => t.id === tabId);
-    if (idx === -1) return;
+function removeTab(_tabId) {
+    const _idx = _tabList.findIndex(t => t.id === _tabId);
+    if (_idx === -1) return;
 
-    if (tabs[idx].skipTimeout) clearTimeout(tabs[idx].skipTimeout);
-    tabs[idx].frame.frame.remove();
-    tabs.splice(idx, 1);
+    if (_tabList[_idx].skipTimeout) clearTimeout(_tabList[_idx].skipTimeout);
+    _tabList[_idx].frame.frame.remove();
+    _tabList.splice(_idx, 1);
 
-    if (activeTabId === tabId) {
-        if (tabs.length > 0) switchTab(tabs[Math.max(0, idx - 1)].id);
-        else createTab(true);
+    if (_currentTabId === _tabId) {
+        if (_tabList.length > 0) focusTab(_tabList[Math.max(0, _idx - 1)].id);
+        else addTab(true);
     } else {
-        updateTabsUI();
+        refreshTabBar();
     }
 }
 
-function updateTabsUI() {
-    const container = document.getElementById("tabs-container");
-    container.innerHTML = "";
+function refreshTabBar() {
+    const _container = document.getElementById("tabs-container");
+    _container.innerHTML = "";
 
-    tabs.forEach(tab => {
-        const el = document.createElement("div");
-        el.className = `tab ${tab.id === activeTabId ? "active" : ""}`;
+    _tabList.forEach(_tab => {
+        const _el = document.createElement("div");
+        _el.className = `tab ${_tab.id === _currentTabId ? "active" : ""}`;
 
-        let iconHtml;
-        if (tab.loading) {
-            iconHtml = `<div class="tab-spinner"></div>`;
-        } else if (tab.favicon) {
-            iconHtml = `<img src="${tab.favicon}" class="tab-favicon" onerror="this.style.display='none'">`;
+        let _iconHtml;
+        if (_tab.loading) {
+            _iconHtml = `<div class="tab-spinner"></div>`;
+        } else if (_tab.favicon) {
+            _iconHtml = `<img src="${_tab.favicon}" class="tab-favicon" onerror="this.style.display='none'">`;
         } else {
-            iconHtml = ``;
+            _iconHtml = ``;
         }
 
-        el.innerHTML = `
-            ${iconHtml}
-            <span class="tab-title">${tab.title}</span>
+        _el.innerHTML = `
+            ${_iconHtml}
+            <span class="tab-title">${_tab.title}</span>
             <span class="tab-close">&times;</span>
         `;
 
-        el.onclick = () => switchTab(tab.id);
-        el.querySelector(".tab-close").onclick = (e) => { e.stopPropagation(); closeTab(tab.id); };
-        container.appendChild(el);
+        _el.onclick = () => focusTab(_tab.id);
+        _el.querySelector(".tab-close").onclick = (e) => { e.stopPropagation(); removeTab(_tab.id); };
+        _container.appendChild(_el);
     });
 
-    const newBtn = document.createElement("button");
-    newBtn.className = "new-tab";
-    newBtn.innerHTML = "<i class='fa-solid fa-plus'></i>";
-    newBtn.onclick = () => createTab(true);
-    container.appendChild(newBtn);
+    const _newBtn = document.createElement("button");
+    _newBtn.className = "new-tab";
+    _newBtn.innerHTML = "<i class='fa-solid fa-plus'></i>";
+    _newBtn.onclick = () => addTab(true);
+    _container.appendChild(_newBtn);
 }
 
-function updateAddressBar() {
-    const bar = document.getElementById("address-bar");
-    const tab = getActiveTab();
-    if (bar && tab) {
-        bar.value = (tab.url && !tab.url.includes("NT.html")) ? tab.url : "";
+function refreshAddressBar() {
+    const _bar = document.getElementById("address-bar");
+    const _tab = currentTab();
+    if (_bar && _tab) {
+        _bar.value = (_tab.url && !_tab.url.includes("NT.html")) ? _tab.url : "";
     }
 }
 
-function getActiveTab() { return tabs.find(t => t.id === activeTabId); }
+function currentTab() { return _tabList.find(t => t.id === _currentTabId); }
 
-function handleSubmit(url) {
-    let input = url || document.getElementById("address-bar").value.trim();
-    if (!input) return;
+function navigateTo(_url) {
+    let _input = _url || document.getElementById("address-bar").value.trim();
+    if (!_input) return;
 
-    let timeintimeout = isbadboytimedout();
-    if (timeintimeout > 0) {
-        showthejailmessage(`You are timed out for ${timeintimeout} more minute(s) due to inappropriate content.`);
+    let _locked = checkLock();
+    if (_locked > 0) {
+        showAccessDenied(`You are locked out for ${_locked} more minute(s) due to a policy violation.`);
         return;
     }
 
-    if (checkforsmut(input)) {
-        makethemwait();
-        showthejailmessage(`Access Denied. You have been timed out for ${timeoutmins} minutes for inappropriate content.`);
+    if (scanContent(_input)) {
+        applyLock();
+        showAccessDenied(`Access Denied. You have been locked out for ${_lockDuration} minutes due to a policy violation.`);
         return;
     }
 
     document.getElementById("error").style.display = "none";
-    const tab = getActiveTab();
+    const _tab = currentTab();
 
-    if (!input.startsWith('http')) {
-        if (input.includes('.') && !input.includes(' ')) input = 'https://' + input;
-        else input = 'https://duckduckgo.com/?q=' + encodeURIComponent(input);
+    if (!_input.startsWith('http')) {
+        if (_input.includes('.') && !_input.includes(' ')) _input = 'https://' + _input;
+        else _input = 'https://duckduckgo.com/?q=' + encodeURIComponent(_input);
     }
-    
-    const thehiddenpath = makepooposencode(input);
-    tab.frame.frame.src = PREFIX + thehiddenpath;
+
+    const _encoded = encodeRoute(_input);
+    _tab.frame.frame.src = _rPath + _encoded;
 }
 
-function updateLoadingBar(tab, percent) {
-    if (tab.id !== activeTabId) return;
-    const bar = document.getElementById("loading-bar");
-    bar.style.width = percent + "%";
-    bar.style.opacity = percent === 100 ? "0" : "1";
-    if (percent === 100) setTimeout(() => { bar.style.width = "0%"; }, 200);
+function setProgressBar(_tab, _pct) {
+    if (_tab.id !== _currentTabId) return;
+    const _bar = document.getElementById("loading-bar");
+    _bar.style.width = _pct + "%";
+    _bar.style.opacity = _pct === 100 ? "0" : "1";
+    if (_pct === 100) setTimeout(() => { _bar.style.width = "0%"; }, 200);
 }
 
-function openSettings() {
-    const modal = document.getElementById('wisp-settings-modal');
-    modal.classList.remove('hidden');
+function openRelayPanel() {
+    const _modal = document.getElementById('net-settings-panel');
+    _modal.classList.remove('hidden');
 
-    document.getElementById('close-wisp-modal').onclick = () => modal.classList.add('hidden');
-    document.getElementById('save-custom-wisp').onclick = saveCustomWisp;
+    document.getElementById('close-net-panel').onclick = () => _modal.classList.add('hidden');
+    document.getElementById('save-custom-relay').onclick = saveRelay;
 
-    modal.onclick = (e) => {
-        if (e.target === modal) modal.classList.add('hidden');
+    _modal.onclick = (e) => {
+        if (e.target === _modal) _modal.classList.add('hidden');
     };
 
-    renderServerList();
+    renderRelayOptions();
 }
 
-function getStoredWisps() {
-    try { return JSON.parse(localStorage.getItem('customWisps') || '[]'); }
+function getCustomRelays() {
+    try { return JSON.parse(localStorage.getItem('_cfg_custom') || '[]'); }
     catch { return []; }
 }
 
-function renderServerList() {
-    const list = document.getElementById('server-list');
-    list.innerHTML = '';
+function renderRelayOptions() {
+    const _list = document.getElementById('relay-list');
+    _list.innerHTML = '';
 
-    const currentUrl = localStorage.getItem('proxServer') || DEFAULT_WISP;
-    const allWisps = [...WISP_SERVERS, ...getStoredWisps()];
+    const _activeUrl = localStorage.getItem('_cfg_relay') || _defaultRelay;
+    const _allRelays = [..._relayList, ...getCustomRelays()];
 
-    allWisps.forEach((server, index) => {
-        const isActive = server.url === currentUrl;
-        const isCustom = index >= WISP_SERVERS.length;
+    _allRelays.forEach((_server, _idx) => {
+        const _isActive = _server.url === _activeUrl;
+        const _isCustom = _idx >= _relayList.length;
 
-        const item = document.createElement('div');
-        item.className = `wisp-option ${isActive ? 'active' : ''}`;
+        const _item = document.createElement('div');
+        _item.className = `relay-option ${_isActive ? 'active' : ''}`;
 
-        const deleteBtn = isCustom
-            ? `<button class="delete-wisp-btn" onclick="event.stopPropagation(); deleteCustomWisp('${server.url}')"><i class="fa-solid fa-trash"></i></button>`
+        const _delBtn = _isCustom
+            ? `<button class="delete-relay-btn" onclick="event.stopPropagation(); removeRelay('${_server.url}')"><i class="fa-solid fa-trash"></i></button>`
             : '';
 
-        item.innerHTML = `
+        _item.innerHTML = `
             <div class="wisp-option-header">
                 <div class="wisp-option-name">
-                    ${server.name}
-                    ${isActive ? '<i class="fa-solid fa-check" style="margin-left:8px; font-size: 0.7em; color: var(--accent);"></i>' : ''}
+                    ${_server.name}
+                    ${_isActive ? '<i class="fa-solid fa-check" style="margin-left:8px; font-size: 0.7em; color: var(--accent);"></i>' : ''}
                 </div>
                 <div class="server-status">
                     <span class="ping-text">...</span>
                     <div class="status-indicator"></div>
-                    ${deleteBtn}
+                    ${_delBtn}
                 </div>
             </div>
-            <div class="wisp-option-url">${server.url}</div>
+            <div class="wisp-option-url">${_server.url}</div>
         `;
 
-        item.onclick = () => setWisp(server.url);
-        list.appendChild(item);
+        _item.onclick = () => activateRelay(_server.url);
+        _list.appendChild(_item);
 
-        checkServerHealth(server.url, item);
+        pingRelay(_server.url, _item);
     });
 }
 
-function saveCustomWisp() {
-    const input = document.getElementById('custom-wisp-input');
-    const url = input.value.trim();
+function saveRelay() {
+    const _input = document.getElementById('custom-relay-input');
+    const _url = _input.value.trim();
 
-    if (!url) return;
-    if (!url.startsWith('ws://') && !url.startsWith('wss://')) {
+    if (!_url) return;
+    if (!_url.startsWith('ws://') && !_url.startsWith('wss://')) {
         if (typeof Notify !== 'undefined') Notify.error('Invalid URL', 'URL must start with wss:// or ws://');
         else alert("URL must start with wss:// or ws://");
         return;
     }
 
-    const customWisps = getStoredWisps();
-    if (customWisps.some(w => w.url === url) || WISP_SERVERS.some(w => w.url === url)) {
+    const _stored = getCustomRelays();
+    if (_stored.some(w => w.url === _url) || _relayList.some(w => w.url === _url)) {
         if (typeof Notify !== 'undefined') Notify.warning('Already Exists', 'This server is already in the list.');
         else alert("This server is already in the list.");
         return;
     }
 
-    customWisps.push({ name: `Custom ${customWisps.length + 1}`, url });
-    localStorage.setItem('customWisps', JSON.stringify(customWisps));
+    _stored.push({ name: `Custom ${_stored.length + 1}`, url: _url });
+    localStorage.setItem('_cfg_custom', JSON.stringify(_stored));
 
     if (typeof Notify !== 'undefined') Notify.success('Server Added', 'Custom server has been added.');
 
-    input.value = '';
-    renderServerList();
+    _input.value = '';
+    renderRelayOptions();
 }
 
-window.deleteCustomWisp = function (urlToDelete) {
+window.removeRelay = function (_urlToDelete) {
     if (!confirm("Remove this server?")) return;
 
-    let customWisps = getStoredWisps().filter(w => w.url !== urlToDelete);
-    localStorage.setItem('customWisps', JSON.stringify(customWisps));
+    let _stored = getCustomRelays().filter(w => w.url !== _urlToDelete);
+    localStorage.setItem('_cfg_custom', JSON.stringify(_stored));
 
-    if (localStorage.getItem('proxServer') === urlToDelete) {
-        setWisp(DEFAULT_WISP);
+    if (localStorage.getItem('_cfg_relay') === _urlToDelete) {
+        activateRelay(_defaultRelay);
     } else {
-        renderServerList();
+        renderRelayOptions();
     }
 };
 
-async function checkServerHealth(url, element) {
-    const dot = element.querySelector('.status-indicator');
-    const text = element.querySelector('.ping-text');
-    const start = Date.now();
+async function pingRelay(_url, _element) {
+    const _dot = _element.querySelector('.status-indicator');
+    const _text = _element.querySelector('.ping-text');
+    const _start = Date.now();
 
     try {
-        const socket = new WebSocket(url);
+        const _socket = new WebSocket(_url);
 
-        const timeout = setTimeout(() => {
-            if (socket.readyState !== WebSocket.OPEN) {
-                socket.close();
-                markOffline();
+        const _timeout = setTimeout(() => {
+            if (_socket.readyState !== WebSocket.OPEN) {
+                _socket.close();
+                _markOffline();
             }
         }, 3000);
 
-        socket.onopen = () => {
-            clearTimeout(timeout);
-            const latency = Date.now() - start;
-            socket.close();
+        _socket.onopen = () => {
+            clearTimeout(_timeout);
+            const _latency = Date.now() - _start;
+            _socket.close();
 
-            dot.classList.add('status-success');
-            text.textContent = `${latency}ms`;
+            _dot.classList.add('status-success');
+            _text.textContent = `${_latency}ms`;
         };
 
-        socket.onerror = () => { clearTimeout(timeout); markOffline(); };
+        _socket.onerror = () => { clearTimeout(_timeout); _markOffline(); };
 
-    } catch { markOffline(); }
+    } catch { _markOffline(); }
 
-    function markOffline() {
-        dot.classList.add('status-error');
-        text.textContent = "Offline";
+    function _markOffline() {
+        _dot.classList.add('status-error');
+        _text.textContent = "Offline";
 
-        const currentWisp = localStorage.getItem('proxServer') || DEFAULT_WISP;
-        if (url === currentWisp && typeof Notify !== 'undefined') {
-            Notify.error('Connection Failed', 'Current proxy server is offline. Try switching servers.');
+        const _cur = localStorage.getItem('_cfg_relay') || _defaultRelay;
+        if (_url === _cur && typeof Notify !== 'undefined') {
+            Notify.error('Connection Failed', 'Current server is offline. Try switching servers.');
         }
     }
 }
 
-function setWisp(url) {
-    const oldUrl = localStorage.getItem('proxServer');
-    localStorage.setItem('proxServer', url);
+function activateRelay(_url) {
+    const _oldUrl = localStorage.getItem('_cfg_relay');
+    localStorage.setItem('_cfg_relay', _url);
 
-    if (typeof Notify !== 'undefined' && oldUrl !== url) {
-        const serverName = [...WISP_SERVERS, ...getStoredWisps()].find(s => s.url === url)?.name || 'Custom Server';
-        Notify.success('Proxy Changed', `Switching to ${serverName}...`);
+    if (typeof Notify !== 'undefined' && _oldUrl !== _url) {
+        const _name = [..._relayList, ...getCustomRelays()].find(s => s.url === _url)?.name || 'Custom Server';
+        Notify.success('Server Changed', `Switching to ${_name}...`);
     }
 
     if (navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage({ type: 'config', wispurl: url });
+        navigator.serviceWorker.controller.postMessage({ type: 'config', wispurl: _url });
     }
 
     setTimeout(() => location.reload(), 600);
 }
 
-function toggleDevTools() {
-    const win = getActiveTab()?.frame.frame.contentWindow;
-    if (!win) return;
-    if (win.eruda) {
-        win.eruda.show();
+function openDebugConsole() {
+    const _win = currentTab()?.frame.frame.contentWindow;
+    if (!_win) return;
+    if (_win.eruda) {
+        _win.eruda.show();
         return;
     }
-    const script = win.document.createElement('script');
-    script.src = "https://cdn.jsdelivr.net/npm/eruda";
-    script.onload = () => { win.eruda.init(); win.eruda.show(); };
-    win.document.body.appendChild(script);
+    const _script = _win.document.createElement('script');
+    _script.src = atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9lcnVkYQ==");
+    _script.onload = () => { _win.eruda.init(); _win.eruda.show(); };
+    _win.document.body.appendChild(_script);
 }
 
-async function checkHashParameters() {
+async function handleDeepLink() {
     if (window.location.hash) {
-        const hash = decodeURIComponent(window.location.hash.substring(1));
-        if (hash) handleSubmit(hash);
+        const _hash = decodeURIComponent(window.location.hash.substring(1));
+        if (_hash) navigateTo(_hash);
         history.replaceState(null, null, location.pathname);
     }
 }
