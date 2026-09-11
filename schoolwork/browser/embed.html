@@ -114,9 +114,9 @@
             color: var(--text);
         }
     </style>
-        <script src="https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.all.js"></script>
+        <script src="core.bundle.js"></script>
         <script type="module">
-                import * as BareMux from "https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux@2.1.2/dist/index.mjs";
+                import * as BareMux from "./client.bundle.mjs";
                 window.BareMux = BareMux;
         </script>
         <script>
@@ -349,9 +349,9 @@
                             }
                         },
                         files: {
-                            wasm: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQud2FzbS53YXNt"),
-                            all:  atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuYWxsLmpz"),
-                            sync: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuc3luYy5qcw==")
+                            wasm: _basePath + "core.worker.wasm",
+                            all:  _basePath + "core.bundle.js",
+                            sync: _basePath + "core.sync.js"
                         }
                     });
                     if (!$scramjetLoadController) throw new Error('Controller not found');
@@ -401,7 +401,7 @@
                         try {
                             _conn = new BareMux.BareMuxConnection(_basePath + 'bareworker.js');
                             await Promise.race([
-                                _conn.setTransport(atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVyY3VyeXdvcmtzaG9wL2Vwb3h5LXRyYW5zcG9ydEAyLjEuMjgvZGlzdC9pbmRleC5tanM="), [{ wisp: _relayUrl }]),
+                                _conn.setTransport(_basePath + "transport.bundle.mjs", [{ wisp: _relayUrl }]),
                                 new Promise((_, reject) => setTimeout(() => reject(new Error("Transport setup timeout")), 10000))
                             ]);
                             break;

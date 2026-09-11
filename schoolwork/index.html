@@ -8,7 +8,7 @@
 
     <meta property="og:title" content="Study Portal">
     <meta property="og:description" content="Educational resource hub">
-    <meta property="og:image" content="http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png">
+    <meta property="og:image" content="./logo.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0a0a0a">
 
@@ -283,8 +283,7 @@
     </div>
 
     <div class="flex items-center p-2 md:p-4 bg-pannytrans backdrop-blur-md z-50 shrink-0">
-        <img src="http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png" alt="xtal" id="logobtn"
-            class="h-10 md:h-20 mr-2 md:mr-4 cursor-pointer">
+        <img src="./logo.png" alt="xtal" id="logobtn" class="h-10 md:h-20 mr-2 md:mr-4 cursor-pointer">
 
         <svg id="clickysearchicon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -366,7 +365,7 @@
         class="flex flex-col flex-1 min-h-0 overflow-y-auto hidemyscroll transition-all duration-300 opacity-100 translate-y-0 scale-100">
         <div class="flex flex-col items-center justify-center min-h-[40vh] md:min-h-[60vh] shrink-0"
             style="perspective: 1200px;">
-            <img id="dabadasslogo" src="http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png" alt="xtal"
+            <img id="dabadasslogo" src="./logo.png" alt="xtal"
                 class="w-[300px] md:w-[550px] max-w-[80vw] mb-4 drop-shadow-[0_15px_25px_rgba(0,0,0,0.6)] pointer-events-none transition-transform duration-75 ease-out">
             <p id="funnymsgbox"
                 class="text-texty opacity-70 text-base md:text-xl font-medium tracking-widest lowercase text-center drop-shadow-md transition-transform duration-75 ease-out px-4">
@@ -1132,7 +1131,7 @@
             {
                 title: "tik-tok",
                 imageCover: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Tiktok_icon.svg/3840px-Tiktok_icon.svg.png",
-                url: "./browser/embed.html#https://dglrdg9r.com",
+                url: "./schoolwork/browser/embed.html#https://dglrdg9r.com",
                 genres: ["social"],
                 nsfw: "nah",
                 isApp: true
@@ -1140,7 +1139,7 @@
             {
                 title: "Easyfun.gg",
                 imageCover: "https://s3-eu-west-1.amazonaws.com/tpd/logos/66c9e3066557657d6b43686b/0x0.png",
-                url: "./browser/embed.html#https://www." + atob("ZWFzeWZ1bg==") + ".gg/",
+                url: "./schoolwork/browser/embed.html#https://www." + atob("ZWFzeWZ1bg==") + ".gg/",
                 genres: ["gaming"],
                 nsfw: "nah",
                 isApp: true
@@ -1148,7 +1147,7 @@
             {
                 title: "Spotify",
                 imageCover: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Spotify_icon.svg/960px-Spotify_icon.svg.png?_=20220821125323",
-                url: "./browser/embed.html#https://www." + atob("c3BvdGlmeQ==") + ".com",
+                url: "./schoolwork/browser/embed.html#https://www." + atob("c3BvdGlmeQ==") + ".com",
                 genres: ["music"],
                 nsfw: "nah",
                 isApp: true
@@ -1176,7 +1175,7 @@
         let thebrwsr = document.getElementById("browsertab");
         let brwsriframe = document.getElementById("browseriframe");
 
-        brwsriframe.src = "./browser/index.html";
+        brwsriframe.src = "./schoolwork/browser/index.html";
 
         let whichtabrn = "home";
         let flippinpages = false;
@@ -2021,7 +2020,7 @@
 
         acStartFrameWatch();
 
-        // loopy!
+
 
         function acTick() {
             if (!isAutoClickingRunning) return;
@@ -2810,7 +2809,7 @@
                 if (m.poster_path) {
                     theimg.src = "https://image.tmdb.org/t/p/w500" + m.poster_path;
                 } else {
-                    theimg.src = "http://cdn.jsdelivr.net/gh/dahahe1/test/lago.png";
+                    theimg.src = "./logo.png";
                 }
 
                 wrap.appendChild(theimg);
@@ -2956,12 +2955,17 @@
             cnts[g.title] = (cnts[g.title] || 0) + 1;
             localStorage.setItem("_stu_cnts", JSON.stringify(cnts));
 
+            let isCloaked = (localStorage.getItem("_stu_pcloak") !== "nah") || !!localStorage.getItem("_cfg_cloak");
             try {
-                history.pushState({}, '', '?game=' + encodeURIComponent(g.title));
+                if (!isCloaked) {
+                    history.pushState({}, '', '?game=' + encodeURIComponent(g.title));
+                }
             } catch (e) { }
 
-            document.title = g.title;
-            setfavicon("https://s2.googleusercontent.com/s2/favicons?domain_url=" + encodeURIComponent(g.url));
+            if (!isCloaked) {
+                document.title = g.title;
+                setfavicon("https://s2.googleusercontent.com/s2/favicons?domain_url=" + encodeURIComponent(g.url));
+            }
 
             let gw = document.getElementById("gamewindow");
             let container = document.getElementById("iframecontainer");
@@ -2971,7 +2975,7 @@
             newgf.id = "gameframe";
             newgf.className = "w-full h-full border-0 bg-black absolute inset-0";
             newgf.setAttribute("allowfullscreen", "true");
-            newgf.setAttribute("allow", "autoplay; fullscreen; gamepad; focus-without-user-activation; keyboard-map *; pointer-lock");
+            newgf.setAttribute("allow", "fullscreen; gamepad; focus-without-user-activation; keyboard-map *; pointer-lock");
             newgf.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-popups allow-modals");
 
             container.appendChild(newgf);
@@ -3003,76 +3007,102 @@
                     cdoc.close();
                 } else if (isdiscord) {
                     try {
-                        let xhr = new XMLHttpRequest();
-                        xhr.open("GET", "https://api.allorigins.win/get?url=" + encodeURIComponent(g.url), true);
-                        xhr.onreadystatechange = function () {
-                            if (xhr.readyState === 4) {
-                                try {
-                                    let dat = JSON.parse(xhr.responseText);
-                                    if (dat && dat.contents) {
-                                        let cdoc = newgf.contentWindow.document;
-                                        cdoc.open(); cdoc.write(dat.contents); cdoc.close();
-                                    } else {
-                                        newgf.removeAttribute("sandbox"); newgf.src = g.url;
-                                    }
-                                } catch (e) { newgf.removeAttribute("sandbox"); newgf.src = g.url; }
-                            }
-                        };
-                        xhr.send();
-                    } catch (err) {
-                        newgf.removeAttribute("sandbox");
-                        newgf.src = g.url;
+                        let res = await fetch("https://api.allorigins.win/get?url=" + encodeURIComponent(g.url));
+                        let dat = await res.json();
+                        if (dat && dat.contents) {
+                            let cdoc = newgf.contentWindow.document;
+                            cdoc.open(); cdoc.write(dat.contents); cdoc.close();
+                        } else {
+                            newgf.removeAttribute("sandbox"); newgf.src = g.url;
+                        }
+                    } catch (e) {
+                        newgf.removeAttribute("sandbox"); newgf.src = g.url;
                     }
                 } else if (injecthtml) {
-                    try {
-                        let xhr = new XMLHttpRequest();
-                        let sep = g.url.includes("?") ? "&" : "?";
-                        xhr.open("GET", g.url + sep + "t=" + Date.now(), true);
-                        xhr.onreadystatechange = function () {
-                            if (xhr.readyState === 4) {
-                                if (xhr.status === 200 || xhr.status === 0) {
-                                    let htmltext = xhr.responseText;
+                    let htmltext = "";
 
-                                    htmltext = htmltext.replace(/https:\/\/cdn\.r9x\.in\/ailogic_gn-math\.dev_obf\.js/gi, "http://cdn.jsdelivr.net/gh/dahahe1/test/ailogic_gn-math.dev_obf.js");
-                                    htmltext = htmltext.replace(/cdn\.r9x\.in\/ailogic_gn-math\.dev_obf\.js/gi, "cdn.jsdelivr.net/gh/dahahe1/test/ailogic_gn-math.dev_obf.js");
 
-                                    try {
-                                        let parser = new DOMParser();
-                                        let docx = parser.parseFromString(htmltext, "text/html");
-                                        let titleEl = docx.querySelector("title");
-                                        if (titleEl && titleEl.innerText) document.title = titleEl.innerText;
-                                        let iconEl = docx.querySelector("link[rel~='icon']") || docx.querySelector("link[rel='shortcut icon']");
-                                        if (iconEl && iconEl.getAttribute("href")) {
-                                            setfavicon(new URL(iconEl.getAttribute("href"), new URL(g.url).href).href);
-                                        }
-                                    } catch (e) { }
+                    const tryUrls = [
+                        g.url + (g.url.includes("?") ? "&" : "?") + "t=" + Date.now()
+                    ];
+                    if (g.url.includes("cdn.jsdelivr.net/gh/freebuisness/html@main")) {
+                        tryUrls.push(g.url.replace("cdn.jsdelivr.net/gh/freebuisness/html@main", "raw.githubusercontent.com/freebuisness/html/main") + "?t=" + Date.now());
+                        tryUrls.push(g.url.replace("cdn.jsdelivr.net/gh/freebuisness/html@main", "raw.githack.com/freebuisness/html/main") + "?t=" + Date.now());
+                    }
 
-                                    if (!htmltext.includes("<base ")) {
-                                        let thebaseurl = g.url;
-                                        let lastbit = thebaseurl.split("/").pop();
-                                        if (lastbit && lastbit.includes(".")) {
-                                            thebaseurl = thebaseurl.substring(0, thebaseurl.lastIndexOf("/") + 1);
-                                        } else if (!thebaseurl.endsWith("/")) {
-                                            thebaseurl += "/";
-                                        }
-                                        if (htmltext.includes("<head>")) {
-                                            htmltext = htmltext.replace("<head>", `<head><base href="${thebaseurl}">`);
-                                        } else {
-                                            htmltext = `<base href="${thebaseurl}">` + htmltext;
-                                        }
-                                    }
-                                    let cdoc = newgf.contentWindow.document;
-                                    cdoc.open();
-                                    cdoc.write(htmltext);
-                                    cdoc.close();
-                                } else {
-                                    newgf.removeAttribute("sandbox");
-                                    newgf.src = g.url;
-                                }
+                    for (let targetUrl of tryUrls) {
+                        try {
+                            let res = await fetch(targetUrl);
+                            if (res.ok) {
+                                htmltext = await res.text();
+                                break;
                             }
-                        };
-                        xhr.send();
-                    } catch (e) {
+                        } catch (fetchErr) { }
+                    }
+
+                    if (htmltext) {
+
+                        const scriptBlockRegex = new RegExp("<script[^>]*?(?:ailogic|r9x\\.in|escalated\\.io|serviceclic\\.com|quizvana\\.com)[^>]*?>[\\s\\S]*?<\\/" + "script>", "gi");
+                        const scriptSrcRegex = new RegExp("<script[^>]*?src=[\"'][^\"']*(?:ailogic|r9x\\.in|escalated\\.io|serviceclic\\.com|quizvana\\.com)[^\"']*[\"'][^>]*>\\s*<\\/" + "script>", "gi");
+                        htmltext = htmltext.replace(scriptBlockRegex, "");
+                        htmltext = htmltext.replace(scriptSrcRegex, "");
+                        htmltext = htmltext.replace(/https?:\/\/cdn\.r9x\.in\/[^\s"']+/gi, "");
+                        htmltext = htmltext.replace(/https?:\/\/cdn\.jsdelivr\.net\/gh\/dahahe1\/test\/ailogic[^\s"']+/gi, "");
+
+
+                        const avStub = '<script>' +
+                            'window.avConfig = { slots: [], tags: [] };' +
+                            'window.av = {' +
+                            '    isReady: true,' +
+                            '    isSafe: true,' +
+                            '    rendered: true,' +
+                            '    requested: true,' +
+                            '    slots: [],' +
+                            '    tags: [],' +
+                            '    displayedTypes: ["static", "dummy"],' +
+                            '    start: function(){},' +
+                            '    track: function(){},' +
+                            '    waitFor: function(fn){ return Promise.resolve(fn ? fn() : true); },' +
+                            '    insertScript: function(){},' +
+                            '    display: function(){}' +
+                            '};' +
+                            '<' + '/script>';
+                        if (htmltext.includes("<head>")) {
+                            htmltext = htmltext.replace("<head>", "<head>" + avStub);
+                        } else {
+                            htmltext = avStub + htmltext;
+                        }
+
+                        try {
+                            let parser = new DOMParser();
+                            let docx = parser.parseFromString(htmltext, "text/html");
+                            let titleEl = docx.querySelector("title");
+                            if (!isCloaked && titleEl && titleEl.innerText) document.title = titleEl.innerText;
+                            let iconEl = docx.querySelector("link[rel~='icon']") || docx.querySelector("link[rel='shortcut icon']");
+                            if (!isCloaked && iconEl && iconEl.getAttribute("href")) {
+                                setfavicon(new URL(iconEl.getAttribute("href"), new URL(g.url).href).href);
+                            }
+                        } catch (e) { }
+
+                        if (!htmltext.includes("<base ")) {
+                            let thebaseurl = g.url;
+                            let lastbit = thebaseurl.split("/").pop();
+                            if (lastbit && lastbit.includes(".")) {
+                                thebaseurl = thebaseurl.substring(0, thebaseurl.lastIndexOf("/") + 1);
+                            } else if (!thebaseurl.endsWith("/")) {
+                                thebaseurl += "/";
+                            }
+                            if (htmltext.includes("<head>")) {
+                                htmltext = htmltext.replace("<head>", `<head><base href="${thebaseurl}">`);
+                            } else {
+                                htmltext = `<base href="${thebaseurl}">` + htmltext;
+                            }
+                        }
+                        let cdoc = newgf.contentWindow.document;
+                        cdoc.open();
+                        cdoc.write(htmltext);
+                        cdoc.close();
+                    } else {
                         newgf.removeAttribute("sandbox");
                         newgf.src = g.url;
                     }
@@ -3439,16 +3469,22 @@
         async function doalloftheshit() {
             try {
                 let rightnow = new Date().getTime();
-                let rawlink = "https://raw.githubusercontent.com/freebuisness/assets/main/zones.json?nocache=" + rightnow;
+                const mirrors = [
+                    "https://raw.githubusercontent.com/freebuisness/assets/main/zones.json?nocache=" + rightnow,
+                    "https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json?nocache=" + rightnow,
+                    "https://raw.githack.com/freebuisness/assets/main/zones.json?nocache=" + rightnow
+                ];
 
-                let req = await fetch(rawlink);
-
-                if (!req.ok) {
-                    req = await fetch("https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json?nocache=" + rightnow);
+                let req = null;
+                for (let m of mirrors) {
+                    try {
+                        let r = await fetch(m);
+                        if (r.ok) { req = r; break; }
+                    } catch (e) { }
                 }
 
-                if (!req.ok) {
-                    yellerror("Failed to load your JSON file. HTTP " + req.status);
+                if (!req || !req.ok) {
+                    yellerror("Failed to load your JSON file.");
                     return;
                 }
 

@@ -4,13 +4,13 @@ self.basePath = self.basePath || basePath;
 
 self.$scramjet = {
     files: {
-        wasm: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQud2FzbS53YXNt"),
-        sync: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuc3luYy5qcw=="),
+        wasm: basePath + "core.worker.wasm",
+        sync: basePath + "core.sync.js",
     }
 };
 
-importScripts(atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuYWxsLmpz"));
-importScripts(atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVyY3VyeXdvcmtzaG9wL2JhcmUtbXV4L2Rpc3QvaW5kZXguanM="));
+importScripts(basePath + "core.bundle.js");
+importScripts(basePath + "client.bundle.js");
 
 const { ScramjetServiceWorker } = $scramjetLoadWorker();
 const _pageProxy = new ScramjetServiceWorker({
@@ -79,7 +79,7 @@ self.addEventListener("message", ({ data }) => {
 
 setTimeout(() => {
     if (!_relayConf.wispurl && _relayReady) {
-        _relayConf.wispurl = atob("d3NzOi8vZGFzaC5nb2lwLmRlL3dpc3Av");
+        _relayConf.wispurl = atob("d3NzOi8vd2lzcC5yaHcub25lL3dpc3Av");
         _relayReady();
         _relayReady = null;
     }
@@ -92,7 +92,7 @@ _pageProxy.addEventListener("request", async (e) => {
             if (!_relayConf.wispurl) return new Response("Configuration missing", { status: 500 });
 
             const _conn = new BareMux.BareMuxConnection(basePath + "bareworker.js");
-            await _conn.setTransport(atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVyY3VyeXdvcmtzaG9wL2Vwb3h5LXRyYW5zcG9ydEAyLjEuMjgvZGlzdC9pbmRleC5tanM="), [{ wisp: _relayConf.wispurl }]);
+            await _conn.setTransport(basePath + "transport.bundle.mjs", [{ wisp: _relayConf.wispurl }]);
             _pageProxy.client = _conn;
         }
 

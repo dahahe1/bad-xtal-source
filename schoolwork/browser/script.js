@@ -101,9 +101,9 @@ document.addEventListener('DOMContentLoaded', async function () {
             decode: decodeRoute
         },
         files: {
-            wasm: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQud2FzbS53YXNt"),
-            all:  atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuYWxsLmpz"),
-            sync: atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0Rlc3Ryb3llZDEyMTIxL1N0YXRpY3NqQG1haW4vSlMvc2NyYW1qZXQuc3luYy5qcw==")
+            wasm: basePath + "core.worker.wasm",
+            all:  basePath + "core.bundle.js",
+            sync: basePath + "core.sync.js"
         }
     });
 
@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         _swReg.update();
 
         const _conn = new BareMux.BareMuxConnection(basePath + "bareworker.js");
-        await _conn.setTransport(atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9AbWVyY3VyeXdvcmtzaG9wL2Vwb3h5LXRyYW5zcG9ydEAyLjEuMjgvZGlzdC9pbmRleC5tanM="), [{ wisp: _relayUrl }]);
+        await _conn.setTransport(basePath + "transport.bundle.mjs", [{ wisp: _relayUrl }]);
     }
 
     await setupBrowserUI();
@@ -595,7 +595,7 @@ function openDebugConsole() {
         return;
     }
     const _script = _win.document.createElement('script');
-    _script.src = atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9lcnVkYQ==");
+    _script.src = basePath + "eruda.js";
     _script.onload = () => { _win.eruda.init(); _win.eruda.show(); };
     _win.document.body.appendChild(_script);
 }

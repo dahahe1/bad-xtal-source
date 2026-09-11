@@ -114,9 +114,9 @@
             color: var(--text);
         }
     </style>
-        <script src="https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.all.js"></script>
+        <script src="core.bundle.js"></script>
         <script type="module">
-                import * as BareMux from "https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux@2.1.2/dist/index.mjs";
+                import * as BareMux from "./client.bundle.mjs";
                 window.BareMux = BareMux;
         </script>
         <script>
@@ -353,9 +353,9 @@
                             }
                         },
                         files: {
-                            wasm: 'https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.wasm.wasm',
-                            all: 'https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.all.js',
-                            sync: 'https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.sync.js'
+                            wasm: basePath + 'core.worker.wasm',
+                            all: basePath + 'core.bundle.js',
+                            sync: basePath + 'core.sync.js'
                         }
                     });
                     if (!$scramjetLoadController) throw new Error('Scramjet controller not found');
@@ -405,7 +405,7 @@
                         try {
                             connection = new BareMux.BareMuxConnection(basePath + 'bareworker.js');
                             await Promise.race([
-                                connection.setTransport('https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs', [{ wisp: wispUrl }]),
+                                connection.setTransport(basePath + 'transport.bundle.mjs', [{ wisp: wispUrl }]),
                                 new Promise((_, reject) => setTimeout(() => reject(new Error("Transport setup timeout")), 10000))
                             ]);
                             break;
